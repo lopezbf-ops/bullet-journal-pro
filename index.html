@@ -1,0 +1,1980 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bullet Journal Pro — Método Ryder Carroll</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- html2pdf para descarga directa de PDF sin ventanas emergentes -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <style>
+    :root {
+      --bg-paper: #F8FAFC;
+      --bg-surface: #FFFFFF;
+      --bg-ruled-header: #F1F5F9;
+      --ink-prussian: #003153;
+      --ink-sepia: #6E5A44;
+      --ink-text: #1E293B;
+      --ink-muted: #64748B;
+      --border-strong: #003153;
+      --border-rule: #CBD5E1;
+      --accent-green: #10B981;
+      --accent-red: #DC2626;
+      --line-height-cm: 0.6cm;
+    }
+
+    html.dark {
+      --bg-paper: #12161C;
+      --bg-surface: #1A2029;
+      --bg-ruled-header: #232B38;
+      --ink-prussian: #E2E8F0;
+      --ink-sepia: #C4A98B;
+      --ink-text: #F1F5F9;
+      --ink-muted: #94A3B8;
+      --border-strong: #475569;
+      --border-rule: #2D3748;
+      --accent-green: #34D399;
+      --accent-red: #F87171;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-paper);
+      color: var(--ink-text);
+      margin: 0;
+      padding: 0;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .font-mono-bujo {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Hoja estilo Traveler's Notebook con renglones exactos de 0.6 cm */
+    .tn-sheet {
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 6px;
+      box-shadow: 0 2px 10px rgba(0, 49, 83, 0.05);
+    }
+
+    .tn-ruled-row {
+      height: 0.6cm;
+      min-height: 0.6cm;
+      border-bottom: 1px solid var(--border-rule);
+      display: flex;
+      align-items: center;
+      padding: 0 0.45rem;
+      gap: 0.35rem;
+      transition: background-color 0.12s ease;
+    }
+
+    .tn-ruled-row:hover {
+      background-color: rgba(0, 49, 83, 0.04);
+    }
+
+    html.dark .tn-ruled-row:hover {
+      background-color: rgba(255, 255, 255, 0.04);
+    }
+
+    .tn-ruled-input {
+      background: transparent;
+      border: none;
+      outline: none;
+      width: 100%;
+      height: 100%;
+      font-size: 0.81rem;
+      line-height: 0.6cm;
+      color: var(--ink-text);
+      padding: 0;
+    }
+
+    .tn-ruled-input::placeholder {
+      color: transparent;
+    }
+
+    .tn-ruled-row:hover .tn-ruled-input::placeholder,
+    .tn-ruled-input:focus::placeholder {
+      color: var(--ink-muted);
+      opacity: 0.45;
+    }
+
+    /* Símbolos oficiales de Ryder Carroll */
+    .bujo-bullet-btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.92rem;
+      width: 1.35rem;
+      height: 1.35rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      cursor: pointer;
+      user-select: none;
+      flex-shrink: 0;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+
+    .bujo-bullet-btn:hover {
+      background-color: rgba(0, 49, 83, 0.1);
+      transform: scale(1.08);
+    }
+
+    .bullet-task { color: var(--ink-prussian); }
+    .bullet-done { color: #059669; }
+    .bullet-migrated { color: #6E5A44; }
+    .bullet-scheduled { color: #0284C7; }
+    .bullet-cancelled { color: #94A3B8; }
+    .bullet-event { color: #003153; }
+    .bullet-note { color: #6E5A44; }
+    .bullet-priority { color: #D97706; }
+    .bullet-idea { color: #7C3AED; }
+
+    html.dark .bullet-event { color: #93C5FD; }
+
+    .text-done {
+      text-decoration: line-through;
+      opacity: 0.62;
+    }
+
+    .text-cancelled {
+      text-decoration: line-through;
+      opacity: 0.45;
+    }
+
+    /* Botones discretos de edición y borrado en cada renglón ocupado */
+    .row-edit-btn,
+    .row-delete-btn {
+      opacity: 0.38;
+      color: var(--ink-muted);
+      font-size: 0.74rem;
+      width: 1.18rem;
+      height: 1.18rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .tn-ruled-row:hover .row-edit-btn,
+    .tn-ruled-row:hover .row-delete-btn {
+      opacity: 0.92;
+    }
+
+    .row-edit-btn:hover {
+      opacity: 1 !important;
+      color: #FFFFFF;
+      background-color: var(--ink-prussian);
+    }
+
+    .row-delete-btn:hover {
+      opacity: 1 !important;
+      color: #FFFFFF;
+      background-color: var(--accent-red);
+    }
+
+    /* Tarjetas de navegación de los 4 módulos */
+    .module-card {
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border-rule);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .module-card:hover {
+      border-color: var(--ink-sepia);
+      transform: translateY(-1px);
+    }
+
+    .module-card.active {
+      border: 2px solid var(--border-strong);
+      box-shadow: 0 3px 10px rgba(0, 49, 83, 0.08);
+    }
+
+    /* Estilos de impresión / PDF */
+    @media print {
+      body {
+        background-color: #FFFFFF !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .tn-sheet {
+        box-shadow: none !important;
+        border: 1.5px solid #003153 !important;
+        background-color: #FFFFFF !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- PANTALLA DE ACCESO (Para sincronizar cuenta de Google o Correo entre dispositivos) -->
+  <div id="auth-screen" class="hidden min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md tn-sheet p-8 text-center">
+      <!-- Isotipo Hexagonal F -->
+      <div class="mx-auto mb-3 w-14 h-14 flex items-center justify-center">
+        <svg viewBox="0 0 64 64" class="w-14 h-14">
+          <polygon points="32,4 56,18 56,46 32,60 8,46 8,18" fill="none" stroke="#003153" stroke-width="2.5" />
+          <polygon points="32,9 51,20 51,44 32,55 13,44 13,20" fill="none" stroke="#6E5A44" stroke-width="1.2" stroke-dasharray="3,2" />
+          <text x="32" y="40" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="24" fill="#003153">F</text>
+          <circle cx="43" cy="40" r="2.2" fill="#6E5A44" />
+        </svg>
+      </div>
+      <p class="font-mono-bujo text-[10px] tracking-[0.2em] uppercase text-[#6E5A44] mb-1">
+        TRAVELER'S NOTEBOOK × BULLET JOURNAL PRO
+      </p>
+      <h1 class="text-2xl font-extrabold tracking-tight text-[#003153] mb-1">
+        BÓVEDA BULLET JOURNAL
+      </h1>
+      <p class="text-xs text-slate-600 mb-6">
+        Sincronización en tiempo real entre dispositivos para flujo personal y laboratorio.
+      </p>
+
+      <button id="btn-google-login" type="button" class="w-full py-2.5 px-4 bg-[#003153] hover:bg-[#00223b] text-white font-mono-bujo text-xs font-semibold tracking-wider rounded-md flex items-center justify-center gap-2.5 transition cursor-pointer">
+        <span class="bg-white text-[#003153] w-5 h-5 rounded-full flex items-center justify-center font-bold text-xs">G</span>
+        CONTINUAR CON CUENTA DE GOOGLE
+      </button>
+
+      <div class="my-4 flex items-center gap-3">
+        <div class="h-px bg-slate-300 flex-1"></div>
+        <span class="font-mono-bujo text-[10px] text-slate-400 tracking-widest">O CORREO ELECTRÓNICO</span>
+        <div class="h-px bg-slate-300 flex-1"></div>
+      </div>
+
+      <form id="email-auth-form" class="space-y-3 text-left">
+        <div>
+          <label class="block font-mono-bujo text-[10px] font-bold tracking-wider text-[#003153] mb-1">NOMBRE PARA TU CABECERA</label>
+          <input id="auth-display-name" type="text" placeholder="Ej. Fernando" value="Fernando" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white text-slate-800 focus:outline-none focus:border-[#003153]" />
+        </div>
+        <div>
+          <label class="block font-mono-bujo text-[10px] font-bold tracking-wider text-[#003153] mb-1">CORREO ELECTRÓNICO</label>
+          <input id="auth-email" type="email" placeholder="usuario@dominio.com" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white text-slate-800 focus:outline-none focus:border-[#003153]" />
+        </div>
+        <div>
+          <label class="block font-mono-bujo text-[10px] font-bold tracking-wider text-[#003153] mb-1">CONTRASEÑA</label>
+          <input id="auth-password" type="password" placeholder="••••••••" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white text-slate-800 focus:outline-none focus:border-[#003153]" />
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button type="submit" class="py-2.5 px-3 bg-[#003153] hover:bg-[#00223b] text-white font-mono-bujo text-xs font-bold tracking-wider rounded-md cursor-pointer">
+            ENTRAR
+          </button>
+          <button id="btn-email-register" type="button" class="py-2.5 px-3 bg-white hover:bg-slate-50 text-[#003153] border border-[#003153] font-mono-bujo text-xs font-bold tracking-wider rounded-md cursor-pointer">
+            CREAR CUENTA
+          </button>
+        </div>
+      </form>
+
+      <div class="mt-5 pt-4 border-t border-slate-200">
+        <button id="btn-guest-mode" type="button" class="font-mono-bujo text-[11px] font-semibold tracking-wider text-[#6E5A44] hover:text-[#003153] cursor-pointer">
+          → ENTRAR EN SESIÓN RÁPIDA SINCRONIZADA
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APLICACIÓN PRINCIPAL -->
+  <div id="app-shell" class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
+
+    <!-- NIVEL 1: BARRA SUPERIOR DE CONTEXTO Y ACCIONES -->
+    <header class="no-print">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3">
+        <!-- Izquierda: Filtros de Contexto -->
+        <div class="flex items-center gap-2">
+          <button type="button" data-context="ALL" class="ctx-btn px-4 py-2 rounded-md font-mono-bujo text-xs font-bold tracking-wider border border-[#003153] bg-[#003153] text-white cursor-pointer transition">
+            TODAS
+          </button>
+          <button type="button" data-context="TRABAJO" class="ctx-btn px-4 py-2 rounded-md font-mono-bujo text-xs font-bold tracking-wider border border-[#003153] bg-transparent text-[#003153] dark:text-slate-200 dark:border-slate-500 cursor-pointer transition">
+            TRABAJO
+          </button>
+          <button type="button" data-context="PERSONAL" class="ctx-btn px-4 py-2 rounded-md font-mono-bujo text-xs font-bold tracking-wider border border-[#003153] bg-transparent text-[#003153] dark:text-slate-200 dark:border-slate-500 cursor-pointer transition">
+            PERSONAL
+          </button>
+        </div>
+
+        <!-- Derecha: Estado de Bóveda y Botones Operativos -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1.5 px-2.5 py-1.5 font-mono-bujo text-[11px] font-bold tracking-wider text-emerald-600 dark:text-emerald-400">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block animate-pulse"></span>
+            <span id="sync-status-text">BÓVEDA SEGURA</span>
+          </div>
+
+          <button id="btn-theme-toggle" type="button" title="Cambiar tema claro/oscuro" class="w-9 h-9 rounded-full border border-[#003153] dark:border-slate-500 flex items-center justify-center text-sm cursor-pointer hover:bg-black/5 transition">
+            🌙
+          </button>
+
+          <button id="btn-undo-header" type="button" disabled title="Deshacer último borrado" class="px-3 py-2 rounded-md font-mono-bujo text-xs font-bold tracking-wider border border-[#6E5A44] text-[#6E5A44] dark:text-amber-300 dark:border-amber-400/50 disabled:opacity-35 disabled:cursor-not-allowed hover:bg-[#6E5A44] hover:text-white transition cursor-pointer">
+            ↶ DESHACER
+          </button>
+
+          <button id="btn-new-entry" type="button" class="px-4 py-2 rounded-md font-mono-bujo text-xs font-bold tracking-wider bg-[#003153] hover:bg-[#00223b] text-white cursor-pointer transition">
+            + NUEVA ENTRADA
+          </button>
+
+          <button id="btn-export-pdf" type="button" class="px-4 py-2 rounded-md font-mono-bujo text-xs font-bold tracking-wider border border-[#003153] dark:border-slate-500 text-[#003153] dark:text-slate-200 hover:bg-[#003153] hover:text-white cursor-pointer transition">
+            EXPORTAR PDF
+          </button>
+
+          <button id="btn-reset-all" type="button" class="px-3.5 py-2 rounded-md font-mono-bujo text-xs font-bold tracking-wider border border-red-400 text-red-600 hover:bg-red-600 hover:text-white cursor-pointer transition">
+            RESET
+          </button>
+
+          <button id="btn-logout" type="button" class="px-4 py-2 rounded-md font-mono-bujo text-xs font-bold tracking-wider bg-black text-white hover:bg-slate-800 cursor-pointer transition">
+            SALIR
+          </button>
+        </div>
+      </div>
+
+      <!-- Línea divisoria horizontal -->
+      <hr class="border-t-2 border-[#003153] dark:border-slate-600 my-1" />
+
+      <!-- NIVEL 2: CLAVE BUJO OFICIAL (Debajo de la línea divisoria) -->
+      <div class="mt-3 mb-4 tn-sheet px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono-bujo text-xs">
+          <span class="font-extrabold tracking-wider text-[#003153] dark:text-slate-100">CLAVE BUJO:</span>
+          <span><strong class="text-[#003153] dark:text-sky-300">•</strong> Tarea</span>
+          <span><strong class="text-emerald-600">×</strong> Completada</span>
+          <span><strong class="text-[#6E5A44]">&gt;</strong> Migrada</span>
+          <span><strong class="text-sky-600">&lt;</strong> Programada</span>
+          <span><strong class="text-slate-400">~</strong> Cancelada</span>
+          <span><strong class="text-[#003153] dark:text-sky-300">o</strong> Evento</span>
+          <span><strong class="text-[#6E5A44]">—</strong> Nota</span>
+          <span><strong class="text-amber-600">*</strong> Prioridad</span>
+          <span><strong class="text-purple-600">!</strong> Idea</span>
+        </div>
+        <div id="user-badge-label" class="font-mono-bujo text-[11px] font-bold tracking-wider text-[#6E5A44] dark:text-amber-300">
+          BULLET JOURNAL DE FERNANDO
+        </div>
+      </div>
+
+      <!-- NIVEL 3: LOS 4 PANELES DE MÓDULOS EN EL ORDEN SOLICITADO -->
+      <nav class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+        <button type="button" data-module="FUTURE" class="module-card">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-mono-bujo text-[10px] font-bold tracking-wider text-[#6E5A44]">01 · HORIZONTE MENSUAL</span>
+            <span id="count-future" class="px-2 py-0.5 rounded bg-slate-200/80 dark:bg-slate-700 font-mono-bujo text-[11px] font-bold text-[#003153] dark:text-slate-100">0</span>
+          </div>
+          <div class="text-base font-extrabold tracking-tight text-[#003153] dark:text-white">REGISTRO FUTURO</div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Block rayado 1–31 por mes (L–D)</div>
+        </button>
+
+        <button type="button" data-module="WEEKLY" class="module-card">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-mono-bujo text-[10px] font-bold tracking-wider text-[#6E5A44]">02 · VISTA SEMANAL</span>
+            <span id="count-weekly" class="px-2 py-0.5 rounded bg-slate-200/80 dark:bg-slate-700 font-mono-bujo text-[11px] font-bold text-[#003153] dark:text-slate-100">0</span>
+          </div>
+          <div class="text-base font-extrabold tracking-tight text-[#003153] dark:text-white">REGISTRO SEMANAL</div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Importantes, Notas y L a S-D</div>
+        </button>
+
+        <button type="button" data-module="DAILY" class="module-card active">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-mono-bujo text-[10px] font-bold tracking-wider text-[#6E5A44]">03 · LIBRETA ABIERTA</span>
+            <span id="count-daily" class="px-2 py-0.5 rounded bg-[#003153] font-mono-bujo text-[11px] font-bold text-white">0</span>
+          </div>
+          <div class="text-base font-extrabold tracking-tight text-[#003153] dark:text-white">REGISTRO DIARIO</div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">8 prioridades, agenda 5:00–23:00 y notas</div>
+        </button>
+
+        <button type="button" data-module="NOTES" class="module-card">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-mono-bujo text-[10px] font-bold tracking-wider text-[#6E5A44]">04 · ÍNDICE TEMÁTICO</span>
+            <span id="count-notes" class="px-2 py-0.5 rounded bg-slate-200/80 dark:bg-slate-700 font-mono-bujo text-[11px] font-bold text-[#003153] dark:text-slate-100">0</span>
+          </div>
+          <div class="text-base font-extrabold tracking-tight text-[#003153] dark:text-white">NOTAS Y COLECCIONES</div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Colecciones rayadas (#Lab, #TN, #Ideas)</div>
+        </button>
+      </nav>
+    </header>
+
+    <!-- NIVEL 4: ÁREA DE TRABAJO DE LAS HOJAS RAYADAS (0.6 cm) -->
+    <main id="active-sheet-container" class="pb-12"></main>
+  </div>
+
+  <!-- MODAL: + NUEVA ENTRADA EN BULLET JOURNAL -->
+  <div id="modal-new-entry" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="w-full max-w-lg tn-sheet overflow-hidden">
+      <div class="bg-[#003153] text-white px-5 py-3.5 flex items-center justify-between">
+        <span id="modal-entry-title" class="font-mono-bujo text-xs font-bold tracking-wider">+ NUEVA ENTRADA EN BULLET JOURNAL</span>
+        <button id="btn-close-new-modal" type="button" class="text-white/80 hover:text-white font-bold text-lg leading-none cursor-pointer">×</button>
+      </div>
+
+      <form id="form-new-entry" class="p-5 space-y-4">
+        <!-- 1. Selección de viñeta -->
+        <div>
+          <label class="block font-mono-bujo text-[11px] font-bold tracking-wider text-[#003153] dark:text-slate-200 mb-2">
+            1. SELECCIONA LA VIÑETA (SÍMBOLO BUJO)
+          </label>
+          <div class="grid grid-cols-5 gap-2">
+            <button type="button" data-bullet="task" class="modal-bullet-btn py-2 px-1 rounded border border-[#003153] bg-[#003153] text-white font-mono-bujo text-xs font-bold cursor-pointer">• Tarea</button>
+            <button type="button" data-bullet="event" class="modal-bullet-btn py-2 px-1 rounded border border-slate-300 bg-white text-slate-800 font-mono-bujo text-xs font-bold cursor-pointer">o Evento</button>
+            <button type="button" data-bullet="note" class="modal-bullet-btn py-2 px-1 rounded border border-slate-300 bg-white text-slate-800 font-mono-bujo text-xs font-bold cursor-pointer">— Nota</button>
+            <button type="button" data-bullet="priority" class="modal-bullet-btn py-2 px-1 rounded border border-slate-300 bg-white text-slate-800 font-mono-bujo text-xs font-bold cursor-pointer">* Prioridad</button>
+            <button type="button" data-bullet="idea" class="modal-bullet-btn py-2 px-1 rounded border border-slate-300 bg-white text-slate-800 font-mono-bujo text-xs font-bold cursor-pointer">! Idea</button>
+          </div>
+        </div>
+
+        <!-- 2 y 3: Módulo destino y Contexto -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-mono-bujo text-[11px] font-bold tracking-wider text-[#003153] dark:text-slate-200 mb-1">
+              2. MÓDULO DESTINO
+            </label>
+            <select id="modal-target-module" class="w-full px-3 py-2 text-xs font-mono-bujo font-bold border border-slate-300 rounded-md bg-white text-slate-800 focus:outline-none focus:border-[#003153]">
+              <option value="DAILY">REGISTRO DIARIO</option>
+              <option value="WEEKLY">REGISTRO SEMANAL</option>
+              <option value="FUTURE">REGISTRO FUTURO</option>
+              <option value="NOTES">NOTAS Y COLECCIONES</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-mono-bujo text-[11px] font-bold tracking-wider text-[#003153] dark:text-slate-200 mb-1">
+              3. CONTEXTO
+            </label>
+            <select id="modal-context" class="w-full px-3 py-2 text-xs font-mono-bujo font-bold border border-slate-300 rounded-md bg-white text-slate-800 focus:outline-none focus:border-[#003153]">
+              <option value="TRABAJO">TRABAJO (LABORATORIO)</option>
+              <option value="PERSONAL">PERSONAL</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 4. Opciones dinámicas según módulo -->
+        <div id="modal-dynamic-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+        <!-- 5. Contenido -->
+        <div>
+          <label class="block font-mono-bujo text-[11px] font-bold tracking-wider text-[#003153] dark:text-slate-200 mb-1">
+            5. CONTENIDO / REGISTRO RÁPIDO
+          </label>
+          <input id="modal-entry-text" type="text" required placeholder="Escribe la tarea, evento o nota..." class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-md bg-white text-slate-800 focus:outline-none focus:border-[#003153]" />
+        </div>
+
+        <div class="pt-2 border-t border-slate-200 flex justify-end gap-2">
+          <button id="btn-cancel-new-modal" type="button" class="px-4 py-2 rounded-md border border-slate-300 font-mono-bujo text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer">
+            CANCELAR
+          </button>
+          <button id="btn-submit-entry" type="submit" class="px-5 py-2 rounded-md bg-[#003153] hover:bg-[#00223b] text-white font-mono-bujo text-xs font-bold tracking-wider cursor-pointer">
+            ANOTAR EN HOJA
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL DE CONFIRMACIÓN PERSONALIZADO -->
+  <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm tn-sheet p-5">
+      <h3 id="confirm-title" class="font-mono-bujo text-sm font-extrabold text-[#003153] dark:text-white mb-2">CONFIRMAR ACCIÓN</h3>
+      <p id="confirm-message" class="text-xs text-slate-600 dark:text-slate-300 mb-5 leading-relaxed"></p>
+      <div class="flex justify-end gap-2">
+        <button id="btn-confirm-cancel" type="button" class="px-3.5 py-2 rounded border border-slate-300 font-mono-bujo text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer">
+          CANCELAR
+        </button>
+        <button id="btn-confirm-accept" type="button" class="px-4 py-2 rounded bg-red-600 hover:bg-red-700 text-white font-mono-bujo text-xs font-bold cursor-pointer">
+          CONFIRMAR
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTIFICACIÓN TOAST CON BOTÓN DE DESHACER -->
+  <div id="toast-bar" class="hidden fixed bottom-5 right-5 z-50 bg-[#003153] text-white px-4 py-3 rounded-lg shadow-xl flex items-center gap-3 font-mono-bujo text-xs">
+    <span id="toast-message"></span>
+    <button id="btn-toast-undo" type="button" class="hidden px-2.5 py-1 rounded bg-amber-400 text-[#003153] font-extrabold hover:bg-amber-300 cursor-pointer">
+      ↶ DESHACER
+    </button>
+  </div>
+
+  <!-- LÓGICA DE APLICACIÓN Y SINCRONIZACIÓN EN LA NUBE -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken,
+      signInWithPopup,
+      GoogleAuthProvider,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      updateProfile,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      deleteDoc,
+      collection,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Inicialización segura de Firebase (usa entorno de vista previa o configuración independiente)
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'bullet-journal-pro';
+    const STANDALONE_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBOklppzyef8SAclJHbVnSSPYlgWv5wURk",
+      authDomain: "planner-pro-v1.firebaseapp.com",
+      projectId: "planner-pro-v1",
+      storageBucket: "planner-pro-v1.firebasestorage.app",
+      messagingSenderId: "338714114469",
+      appId: "1:338714114469:web:52b8d05ca93d245045104c",
+      measurementId: "G-N5FPLHXLR0"
+    };
+    const isPreviewSandbox = typeof __firebase_config !== 'undefined' && Boolean(__firebase_config);
+
+    let app = null;
+    let auth = null;
+    let db = null;
+
+    try {
+      const firebaseConfig = isPreviewSandbox
+        ? JSON.parse(__firebase_config)
+        : STANDALONE_FIREBASE_CONFIG;
+      app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getFirestore(app);
+    } catch (e) {
+      console.warn('Modo local sin configuración externa:', e);
+    }
+
+    // Constantes de simbología Ryder Carroll
+    const BULLET_CYCLE = ['task', 'done', 'migrated', 'scheduled', 'cancelled', 'event', 'note', 'priority', 'idea'];
+    const BULLET_META = {
+      task:      { char: '•', label: 'Tarea',      cls: 'bullet-task' },
+      done:      { char: '×', label: 'Completada', cls: 'bullet-done' },
+      migrated:  { char: '>', label: 'Migrada',    cls: 'bullet-migrated' },
+      scheduled: { char: '<', label: 'Programada', cls: 'bullet-scheduled' },
+      cancelled: { char: '~', label: 'Cancelada',  cls: 'bullet-cancelled' },
+      event:     { char: 'o', label: 'Evento',     cls: 'bullet-event' },
+      note:      { char: '—', label: 'Nota',       cls: 'bullet-note' },
+      priority:  { char: '*', label: 'Prioridad',  cls: 'bullet-priority' },
+      idea:      { char: '!', label: 'Idea',       cls: 'bullet-idea' }
+    };
+
+    const MONTHS_ES = ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO', 'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE'];
+    const DAYS_SHORT = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
+    const DAYS_FULL = ['DOMINGO', 'LUNES', 'MARTES', 'MIÉRCOLES', 'JUEVES', 'VIERNES', 'SÁBADO'];
+    const HOURS_LIST = Array.from({ length: 19 }, (_, i) => `${i + 5}:00`);
+
+    // Utilidades de fechas
+    function toISODate(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseISODate(isoStr) {
+      const [y, m, d] = isoStr.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function addDays(isoStr, days) {
+      const dt = parseISODate(isoStr);
+      dt.setDate(dt.getDate() + days);
+      return toISODate(dt);
+    }
+
+    function getMondayOfWeek(weekOffset = 0) {
+      const now = new Date();
+      const day = now.getDay();
+      const diffToMonday = day === 0 ? -6 : 1 - day;
+      const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday + weekOffset * 7);
+      return monday;
+    }
+
+    function formatLongDateES(isoStr) {
+      const dt = parseISODate(isoStr);
+      return `${DAYS_FULL[dt.getDay()]} ${dt.getDate()} DE ${MONTHS_ES[dt.getMonth()]} ${dt.getFullYear()}`;
+    }
+
+    function formatShortDateES(dateObj) {
+      return `${dateObj.getDate()} DE ${MONTHS_ES[dateObj.getMonth()].slice(0, 3)}`;
+    }
+
+    // Estado central de la aplicación
+    const todayIso = toISODate(new Date());
+    const state = {
+      user: null,
+      activeModule: 'DAILY',
+      contextFilter: 'ALL',
+      dailyBaseDate: todayIso,
+      weeklyOffset: 0,
+      futureMonthsCount: 3,
+      futureStartMonth: new Date().getMonth(),
+      futureStartYear: new Date().getFullYear(),
+      activeCollection: '#GENERAL',
+      customCollections: ['#GENERAL', '#LABORATORIO', '#PERSONAL', '#IDEAS TN'],
+      entries: {},
+      undoStack: [],
+      modalBullet: 'task',
+      editingSlotKey: null,
+      unsubscribeSnapshot: null
+    };
+
+    // Respaldo local y sincronización Firestore
+    const LOCAL_STORAGE_KEY = 'bujo_pro_vault_v2';
+
+    function saveLocalBackup() {
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify({
+          entries: state.entries,
+          customCollections: state.customCollections
+        }));
+      } catch (_) {}
+    }
+
+    function loadLocalBackup() {
+      try {
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.entries) state.entries = parsed.entries;
+          if (parsed && Array.isArray(parsed.customCollections)) {
+            state.customCollections = parsed.customCollections;
+          }
+        }
+      } catch (_) {}
+    }
+
+    function sanitizedDocId(slotKey) {
+      return encodeURIComponent(slotKey).replace(/%/g, '_');
+    }
+
+    async function saveEntryToCloud(entryObj) {
+      state.entries[entryObj.slotKey] = entryObj;
+      saveLocalBackup();
+
+      if (db && state.user) {
+        try {
+          const docRef = doc(db, 'artifacts', appId, 'users', state.user.uid, 'bujo_entries', sanitizedDocId(entryObj.slotKey));
+          await setDoc(docRef, entryObj);
+        } catch (err) {
+          console.warn('Guardado local (nube pendiente):', err);
+        }
+      }
+    }
+
+    async function removeEntryFromCloud(slotKey, recordUndo = true) {
+      const existing = state.entries[slotKey];
+      if (!existing) return;
+
+      if (recordUndo) {
+        state.undoStack.push([JSON.parse(JSON.stringify(existing))]);
+        updateUndoUI();
+      }
+
+      delete state.entries[slotKey];
+      saveLocalBackup();
+
+      if (db && state.user) {
+        try {
+          const docRef = doc(db, 'artifacts', appId, 'users', state.user.uid, 'bujo_entries', sanitizedDocId(slotKey));
+          await deleteDoc(docRef);
+        } catch (err) {
+          console.warn('Borrado local (nube pendiente):', err);
+        }
+      }
+    }
+
+    async function undoLastDeletion() {
+      if (state.undoStack.length === 0) return;
+      const batch = state.undoStack.pop();
+      updateUndoUI();
+
+      for (const item of batch) {
+        await saveEntryToCloud(item);
+      }
+      renderAll();
+      showToast(`Restaurado (${batch.length} registro${batch.length > 1 ? 's' : ''}).`, false);
+    }
+
+    function updateUndoUI() {
+      const btn = document.getElementById('btn-undo-header');
+      if (btn) btn.disabled = state.undoStack.length === 0;
+    }
+
+    function startCloudSync(user) {
+      if (!db || !user) return;
+      if (state.unsubscribeSnapshot) state.unsubscribeSnapshot();
+
+      const colRef = collection(db, 'artifacts', appId, 'users', user.uid, 'bujo_entries');
+      state.unsubscribeSnapshot = onSnapshot(colRef, (snapshot) => {
+        const syncedEntries = {};
+        const discoveredCols = new Set(state.customCollections);
+
+        snapshot.forEach((docSnap) => {
+          const data = docSnap.data();
+          if (data && data.slotKey) {
+            syncedEntries[data.slotKey] = data;
+            if (data.collectionName) discoveredCols.add(data.collectionName);
+          }
+        });
+
+        state.entries = syncedEntries;
+        state.customCollections = Array.from(discoveredCols);
+        saveLocalBackup();
+        renderAll();
+      }, (err) => {
+        console.warn('Sincronización en espera:', err);
+      });
+    }
+
+    function enterLocalSession(displayName = 'FERNANDO') {
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      document.getElementById('user-badge-label').textContent = `BULLET JOURNAL DE ${displayName.toUpperCase()}`;
+      const statusEl = document.getElementById('sync-status-text');
+      if (statusEl) statusEl.textContent = 'BÓVEDA ACTIVA';
+      loadLocalBackup();
+      renderAll();
+    }
+
+    async function initFirebaseAuth() {
+      if (!auth) {
+        enterLocalSession('FERNANDO');
+        return;
+      }
+
+      let initialCheckDone = false;
+
+      onAuthStateChanged(auth, (user) => {
+        initialCheckDone = true;
+        if (user) {
+          state.user = user;
+          document.getElementById('auth-screen').classList.add('hidden');
+          document.getElementById('app-shell').classList.remove('hidden');
+          const name = user.displayName || (user.email ? user.email.split('@')[0] : 'FERNANDO');
+          document.getElementById('user-badge-label').textContent = `BULLET JOURNAL DE ${name.toUpperCase()}`;
+          const statusEl = document.getElementById('sync-status-text');
+          if (statusEl) statusEl.textContent = user.isAnonymous ? 'BÓVEDA SEGURA' : 'SINCRONIZADO EN NUBE';
+          loadLocalBackup();
+          renderAll();
+          startCloudSync(user);
+        } else if (!isPreviewSandbox) {
+          document.getElementById('app-shell').classList.add('hidden');
+          document.getElementById('auth-screen').classList.remove('hidden');
+        }
+      });
+
+      if (isPreviewSandbox) {
+        try {
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else if (!auth.currentUser) {
+            await signInAnonymously(auth);
+          }
+        } catch (err) {
+          console.warn('Inicio automático en modo respaldo:', err);
+          enterLocalSession('FERNANDO');
+        }
+      } else {
+        setTimeout(() => {
+          if (!initialCheckDone && !auth.currentUser) {
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+          }
+        }, 900);
+      }
+    }
+
+    // Filtrado por contexto y contadores
+    function matchesContextFilter(entry) {
+      if (!entry) return true;
+      if (state.contextFilter === 'ALL') return true;
+      return (entry.context || 'TRABAJO') === state.contextFilter;
+    }
+
+    function getDefaultBulletForSlot(slotKey) {
+      if (slotKey.startsWith('FUTURE_')) return 'event';
+      if (slotKey.includes('_IMP_')) return 'priority';
+      if (slotKey.includes('_NOTAS_') || slotKey.includes('_NOTE_')) return 'note';
+      if (slotKey.startsWith('NOTES_')) return 'note';
+      return 'task';
+    }
+
+    function updateModuleCounters() {
+      const counts = { FUTURE: 0, WEEKLY: 0, DAILY: 0, NOTES: 0 };
+      Object.values(state.entries).forEach((entry) => {
+        if (entry && entry.text && matchesContextFilter(entry) && counts[entry.module] !== undefined) {
+          counts[entry.module]++;
+        }
+      });
+
+      document.getElementById('count-future').textContent = counts.FUTURE;
+      document.getElementById('count-weekly').textContent = counts.WEEKLY;
+      document.getElementById('count-daily').textContent = counts.DAILY;
+      document.getElementById('count-notes').textContent = counts.NOTES;
+    }
+
+    // Construcción de cada renglón rayado de 0.6 cm
+    function buildRuledLineHTML(slotKey, moduleName, options = {}) {
+      const entry = state.entries[slotKey];
+      const isVisible = entry ? matchesContextFilter(entry) : true;
+      const visibleEntry = entry && isVisible ? entry : null;
+      const isHiddenByFilter = Boolean(entry && !isVisible);
+
+      const bulletKey = visibleEntry
+        ? (visibleEntry.bullet || getDefaultBulletForSlot(slotKey))
+        : (options.defaultBullet || getDefaultBulletForSlot(slotKey));
+      const bMeta = BULLET_META[bulletKey] || BULLET_META.task;
+
+      const textVal = visibleEntry ? escapeHTML(visibleEntry.text) : '';
+      const textCls = visibleEntry
+        ? (bulletKey === 'done' ? 'text-done' : bulletKey === 'cancelled' ? 'text-cancelled' : '')
+        : '';
+
+      const ctxTag = visibleEntry
+        ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700 font-mono-bujo text-[9px] font-bold tracking-wider text-slate-500 dark:text-slate-300 flex-shrink-0">${visibleEntry.context === 'PERSONAL' ? 'PERS' : 'LAB'}</span>`
+        : '';
+
+      const placeholder = options.placeholder || '';
+      const collectionAttr = options.collectionName ? `data-collection="${escapeHTML(options.collectionName)}"` : '';
+
+      return `
+        <div class="tn-ruled-row">
+          ${options.prefixHTML || ''}
+          <button
+            type="button"
+            class="bujo-bullet-btn ${bMeta.cls}"
+            data-action="cycle-bullet"
+            data-slot="${slotKey}"
+            data-module="${moduleName}"
+            data-default-bullet="${bulletKey}"
+            ${collectionAttr}
+            title="Símbolo: ${bMeta.label} (clic para cambiar)"
+          >${bMeta.char}</button>
+          <input
+            type="text"
+            class="tn-ruled-input ${textCls}"
+            data-slot="${slotKey}"
+            data-module="${moduleName}"
+            data-default-bullet="${bulletKey}"
+            ${collectionAttr}
+            ${isHiddenByFilter ? 'disabled' : ''}
+            value="${textVal}"
+            placeholder="${isHiddenByFilter ? '(Oculto por filtro activo)' : placeholder}"
+          />
+          ${ctxTag}
+          ${visibleEntry ? `
+            <button
+              type="button"
+              class="row-edit-btn"
+              data-action="edit-modal-line"
+              data-slot="${slotKey}"
+              title="Editar entrada (contexto, fecha, viñeta o texto)"
+            >✎</button>
+            <button
+              type="button"
+              class="row-delete-btn"
+              data-action="delete-line"
+              data-slot="${slotKey}"
+              title="Borrar registro (puedes deshacer)"
+            >✕</button>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Eventos en línea para todos los renglones rayados
+    function bindInlineSheetEvents(container) {
+      // 1. Clic en viñeta para ciclar símbolo oficial de Ryder Carroll
+      container.querySelectorAll('button[data-action="cycle-bullet"]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const slotKey = btn.dataset.slot;
+          const existing = state.entries[slotKey];
+
+          const currentBullet = existing ? existing.bullet : (btn.dataset.defaultBullet || 'task');
+          const nextIdx = (BULLET_CYCLE.indexOf(currentBullet) + 1) % BULLET_CYCLE.length;
+          const nextBullet = BULLET_CYCLE[nextIdx];
+
+          if (existing) {
+            await saveEntryToCloud({
+              ...existing,
+              bullet: nextBullet,
+              updatedAt: Date.now()
+            });
+            renderAll();
+          } else {
+            const meta = BULLET_META[nextBullet];
+            btn.textContent = meta.char;
+            btn.className = `bujo-bullet-btn ${meta.cls}`;
+            btn.dataset.defaultBullet = nextBullet;
+            const inputEl = container.querySelector(`input[data-slot="${slotKey}"]`);
+            if (inputEl) {
+              inputEl.dataset.defaultBullet = nextBullet;
+              inputEl.focus();
+            }
+          }
+        });
+      });
+
+      // 2. Edición directa al escribir en cualquier renglón rayado
+      container.querySelectorAll('input.tn-ruled-input').forEach((input) => {
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            input.blur();
+          }
+        });
+
+        input.addEventListener('blur', async () => {
+          if (input.dataset.deleting === '1' || input.disabled) return;
+          const slotKey = input.dataset.slot;
+          const moduleName = input.dataset.module;
+          const collectionName = input.dataset.collection || '';
+          const newText = input.value.trim();
+          const existing = state.entries[slotKey];
+
+          if (!newText) {
+            if (existing) {
+              await removeEntryFromCloud(slotKey, true);
+              renderAll();
+              showToast('Renglón borrado.', true);
+            }
+            return;
+          }
+
+          if (existing && existing.text === newText) return;
+
+          const activeContext = existing
+            ? existing.context
+            : (state.contextFilter === 'PERSONAL' ? 'PERSONAL' : 'TRABAJO');
+
+          const entryPayload = {
+            slotKey,
+            module: moduleName,
+            context: activeContext,
+            bullet: existing ? existing.bullet : (input.dataset.defaultBullet || 'task'),
+            text: newText,
+            updatedAt: Date.now()
+          };
+          if (collectionName) entryPayload.collectionName = collectionName;
+
+          await saveEntryToCloud(entryPayload);
+          renderAll();
+        });
+      });
+
+      // 3. Botón ✎ para abrir la ventana de edición con los datos precargados
+      container.querySelectorAll('button[data-action="edit-modal-line"]').forEach((editBtn) => {
+        editBtn.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          const slotKey = editBtn.dataset.slot;
+          openEditEntryModal(slotKey);
+        });
+      });
+
+      // 4. Botón ✕ para borrar renglón
+      container.querySelectorAll('button[data-action="delete-line"]').forEach((delBtn) => {
+        delBtn.addEventListener('mousedown', async (e) => {
+          e.preventDefault();
+          const slotKey = delBtn.dataset.slot;
+          const rowInput = container.querySelector(`input[data-slot="${slotKey}"]`);
+          if (rowInput) rowInput.dataset.deleting = '1';
+
+          await removeEntryFromCloud(slotKey, true);
+          renderAll();
+          showToast('Registro eliminado.', true);
+        });
+      });
+
+      // Controles específicos de Registro Futuro
+      const prevFuture = container.querySelector('#btn-future-prev');
+      if (prevFuture) {
+        prevFuture.onclick = () => {
+          state.futureStartMonth -= 1;
+          if (state.futureStartMonth < 0) {
+            state.futureStartMonth = 11;
+            state.futureStartYear -= 1;
+          }
+          renderAll();
+        };
+      }
+      const nextFuture = container.querySelector('#btn-future-next');
+      if (nextFuture) {
+        nextFuture.onclick = () => {
+          state.futureStartMonth += 1;
+          if (state.futureStartMonth > 11) {
+            state.futureStartMonth = 0;
+            state.futureStartYear += 1;
+          }
+          renderAll();
+        };
+      }
+      const btn3m = container.querySelector('#btn-future-3m');
+      if (btn3m) {
+        btn3m.onclick = () => {
+          state.futureMonthsCount = 3;
+          renderAll();
+        };
+      }
+      const btn6m = container.querySelector('#btn-future-6m');
+      if (btn6m) {
+        btn6m.onclick = () => {
+          state.futureMonthsCount = 6;
+          renderAll();
+        };
+      }
+
+      // Controles específicos de Registro Semanal
+      const prevWeek = container.querySelector('#btn-week-prev');
+      if (prevWeek) prevWeek.onclick = () => { state.weeklyOffset -= 1; renderAll(); };
+      const currWeek = container.querySelector('#btn-week-today');
+      if (currWeek) currWeek.onclick = () => { state.weeklyOffset = 0; renderAll(); };
+      const nextWeek = container.querySelector('#btn-week-next');
+      if (nextWeek) nextWeek.onclick = () => { state.weeklyOffset += 1; renderAll(); };
+
+      const cleanPastWeekBtn = container.querySelector('#btn-clean-past-week');
+      if (cleanPastWeekBtn) {
+        cleanPastWeekBtn.onclick = () => {
+          const currentMondayIso = toISODate(getMondayOfWeek(0));
+          const pastKeys = Object.keys(state.entries).filter((k) => {
+            if (!k.startsWith('WEEKLY_')) return false;
+            const parts = k.split('_');
+            return parts[1] && parts[1] < currentMondayIso;
+          });
+
+          if (pastKeys.length === 0) {
+            showToast('No hay registros de semanas pasadas por limpiar.', false);
+            return;
+          }
+
+          openConfirmModal(
+            'LIMPIAR SEMANA PASADA',
+            `Se archivarán/eliminarán ${pastKeys.length} registros de semanas anteriores. Podrás recuperarlos con Deshacer.`,
+            async () => {
+              const batch = pastKeys.map((k) => JSON.parse(JSON.stringify(state.entries[k])));
+              state.undoStack.push(batch);
+              updateUndoUI();
+
+              for (const k of pastKeys) {
+                await removeEntryFromCloud(k, false);
+              }
+              renderAll();
+              showToast('Semanas pasadas limpiadas.', true);
+            }
+          );
+        };
+      }
+
+      // Controles específicos de Registro Diario
+      const prevDaily = container.querySelector('#btn-daily-prev');
+      if (prevDaily) prevDaily.onclick = () => { state.dailyBaseDate = addDays(state.dailyBaseDate, -1); renderAll(); };
+      const todayDaily = container.querySelector('#btn-daily-today');
+      if (todayDaily) todayDaily.onclick = () => { state.dailyBaseDate = todayIso; renderAll(); };
+      const nextDaily = container.querySelector('#btn-daily-next');
+      if (nextDaily) nextDaily.onclick = () => { state.dailyBaseDate = addDays(state.dailyBaseDate, 1); renderAll(); };
+      const dailyPicker = container.querySelector('#daily-date-picker');
+      if (dailyPicker) {
+        dailyPicker.onchange = (e) => {
+          if (e.target.value) {
+            state.dailyBaseDate = e.target.value;
+            renderAll();
+          }
+        };
+      }
+
+      // Controles específicos de Notas y Colecciones
+      container.querySelectorAll('.collection-tab-btn').forEach((tab) => {
+        tab.onclick = () => {
+          state.activeCollection = tab.dataset.col;
+          renderAll();
+        };
+      });
+
+      const addColBtn = container.querySelector('#btn-add-collection');
+      if (addColBtn) {
+        addColBtn.onclick = () => {
+          const inputCol = container.querySelector('#input-new-collection');
+          if (!inputCol) return;
+          let name = inputCol.value.trim().toUpperCase();
+          if (!name) return;
+          if (!name.startsWith('#')) name = `#${name}`;
+          if (!state.customCollections.includes(name)) {
+            state.customCollections.push(name);
+          }
+          state.activeCollection = name;
+          saveLocalBackup();
+          renderAll();
+          showToast(`Colección ${name} abierta.`, false);
+        };
+      }
+    }
+
+    // MÓDULO 01: REGISTRO FUTURO
+    function renderFutureModule(container) {
+      let monthsHTML = '';
+
+      for (let mOffset = 0; mOffset < state.futureMonthsCount; mOffset++) {
+        const dateRef = new Date(state.futureStartYear, state.futureStartMonth + mOffset, 1);
+        const year = dateRef.getFullYear();
+        const monthIdx = dateRef.getMonth();
+        const monthPad = String(monthIdx + 1).padStart(2, '0');
+        const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
+
+        let rowsHTML = '';
+        for (let day = 1; day <= 31; day++) {
+          if (day <= daysInMonth) {
+            const dObj = new Date(year, monthIdx, day);
+            const dayInitial = DAYS_SHORT[dObj.getDay()];
+            const dayPad = String(day).padStart(2, '0');
+            const isWeekend = dObj.getDay() === 0 || dObj.getDay() === 6;
+            const slotKey = `FUTURE_${year}_${monthPad}_${dayPad}`;
+
+            const prefixHTML = `
+              <span class="font-mono-bujo text-[11px] font-bold w-8 flex-shrink-0 ${isWeekend ? 'text-[#6E5A44]' : 'text-[#003153] dark:text-slate-300'}">
+                ${dayPad} <span class="opacity-75">${dayInitial}</span>
+              </span>
+            `;
+            rowsHTML += buildRuledLineHTML(slotKey, 'FUTURE', {
+              prefixHTML,
+              defaultBullet: 'event',
+              placeholder: 'Evento o fecha clave...'
+            });
+          } else {
+            rowsHTML += `<div class="tn-ruled-row opacity-30"><span class="font-mono-bujo text-[10px] text-slate-400">—</span></div>`;
+          }
+        }
+
+        monthsHTML += `
+          <div class="tn-sheet overflow-hidden">
+            <div class="px-3 py-2 bg-[#F1F5F9] dark:bg-slate-800 border-b-2 border-[#003153] dark:border-slate-500 flex items-center justify-between">
+              <span class="font-mono-bujo text-xs font-extrabold tracking-wider text-[#003153] dark:text-white">
+                ${MONTHS_ES[monthIdx]} ${year}
+              </span>
+              <span class="font-mono-bujo text-[10px] text-[#6E5A44]">1–31</span>
+            </div>
+            <div>${rowsHTML}</div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="no-print flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <button id="btn-future-prev" type="button" class="px-3 py-1.5 rounded border border-[#003153] font-mono-bujo text-xs font-bold text-[#003153] dark:text-white cursor-pointer">← MES ANTERIOR</button>
+            <button id="btn-future-next" type="button" class="px-3 py-1.5 rounded border border-[#003153] font-mono-bujo text-xs font-bold text-[#003153] dark:text-white cursor-pointer">MES SIGUIENTE →</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-future-3m" type="button" class="px-3 py-1.5 rounded font-mono-bujo text-xs font-bold border border-[#003153] cursor-pointer ${state.futureMonthsCount === 3 ? 'bg-[#003153] text-white' : 'text-[#003153] dark:text-white'}">VISTA 3 MESES</button>
+            <button id="btn-future-6m" type="button" class="px-3 py-1.5 rounded font-mono-bujo text-xs font-bold border border-[#003153] cursor-pointer ${state.futureMonthsCount === 6 ? 'bg-[#003153] text-white' : 'text-[#003153] dark:text-white'}">VISTA 6 MESES</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">${monthsHTML}</div>
+      `;
+
+      bindInlineSheetEvents(container);
+    }
+
+    // MÓDULO 02: REGISTRO SEMANAL
+    function renderWeeklyModule(container) {
+      const monday = getMondayOfWeek(state.weeklyOffset);
+      const weekIso = toISODate(monday);
+
+      const getDayDate = (offset) => {
+        return new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + offset);
+      };
+
+      const sunday = getDayDate(6);
+      const blocks = [
+        { code: 'IMP', title: 'IMPORTANTES', defaultBullet: 'priority', rows: 8 },
+        { code: 'NOTAS', title: 'NOTAS', defaultBullet: 'note', rows: 8 },
+        { code: 'LUN', title: `L · LUN ${formatShortDateES(getDayDate(0))}`, defaultBullet: 'task', rows: 9 },
+        { code: 'MAR', title: `M · MAR ${formatShortDateES(getDayDate(1))}`, defaultBullet: 'task', rows: 9 },
+        { code: 'MIE', title: `M · MIÉ ${formatShortDateES(getDayDate(2))}`, defaultBullet: 'task', rows: 9 },
+        { code: 'JUE', title: `J · JUE ${formatShortDateES(getDayDate(3))}`, defaultBullet: 'task', rows: 9 },
+        { code: 'VIE', title: `V · VIE ${formatShortDateES(getDayDate(4))}`, defaultBullet: 'task', rows: 9 },
+        { code: 'FDS', title: `S - D · SÁB ${formatShortDateES(getDayDate(5))} / DOM ${formatShortDateES(sunday)}`, defaultBullet: 'task', rows: 9 }
+      ];
+
+      const blocksHTML = blocks.map((blk) => {
+        let lines = '';
+        for (let i = 0; i < blk.rows; i++) {
+          const slotKey = `WEEKLY_${weekIso}_${blk.code}_${i}`;
+          lines += buildRuledLineHTML(slotKey, 'WEEKLY', {
+            defaultBullet: blk.defaultBullet,
+            placeholder: 'Anotar...'
+          });
+        }
+        return `
+          <div class="border border-[#003153] dark:border-slate-500">
+            <div class="px-3 py-1.5 bg-[#F1F5F9] dark:bg-slate-800 border-b border-[#003153] dark:border-slate-500 font-mono-bujo text-xs font-extrabold tracking-wider text-[#003153] dark:text-white">
+              ${blk.title}
+            </div>
+            <div>${lines}</div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="no-print flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-week-prev" type="button" class="px-3 py-1.5 rounded border border-[#003153] font-mono-bujo text-xs font-bold text-[#003153] dark:text-white cursor-pointer">← SEMANA ANTERIOR</button>
+            <button id="btn-week-today" type="button" class="px-3 py-1.5 rounded bg-[#003153] text-white font-mono-bujo text-xs font-bold cursor-pointer">SEMANA ACTUAL</button>
+            <button id="btn-week-next" type="button" class="px-3 py-1.5 rounded border border-[#003153] font-mono-bujo text-xs font-bold text-[#003153] dark:text-white cursor-pointer">SEMANA SIGUIENTE →</button>
+          </div>
+          <button id="btn-clean-past-week" type="button" class="px-3.5 py-1.5 rounded border border-[#6E5A44] text-[#6E5A44] hover:bg-[#6E5A44] hover:text-white font-mono-bujo text-xs font-bold cursor-pointer transition">
+            LIMPIAR SEMANA PASADA
+          </button>
+        </div>
+
+        <div class="tn-sheet p-3 sm:p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-3 border-b-2 border-[#003153] dark:border-slate-500">
+            <span class="font-mono-bujo text-xs font-extrabold tracking-wider text-[#003153] dark:text-white">
+              SEMANA DEL ${formatShortDateES(monday)} AL ${formatShortDateES(sunday)} ${sunday.getFullYear()}
+            </span>
+            <span class="font-mono-bujo text-[10px] text-[#6E5A44]">CUADRÍCULA SEMANAL BUJO (0.6 CM)</span>
+          </div>
+          <div id="weekly-grid-box" class="grid grid-cols-1 md:grid-cols-2 border border-[#003153] dark:border-slate-500">
+            ${blocksHTML}
+          </div>
+        </div>
+      `;
+
+      bindInlineSheetEvents(container);
+    }
+
+    // MÓDULO 03: REGISTRO DIARIO
+    function renderDailyPageHTML(isoDate, badgeLabel) {
+      let topRows = '';
+      for (let i = 0; i < 8; i++) {
+        const slotKey = `DAILY_${isoDate}_TOP_${i}`;
+        topRows += buildRuledLineHTML(slotKey, 'DAILY', {
+          defaultBullet: 'task',
+          placeholder: 'Tarea, evento o prioridad del día...'
+        });
+      }
+
+      let hourRows = '';
+      HOURS_LIST.forEach((hr) => {
+        const slotKey = `DAILY_${isoDate}_HR_${hr}`;
+        const prefixHTML = `<span class="font-mono-bujo text-[11px] font-semibold text-slate-500 w-10 text-right flex-shrink-0">${hr}</span>`;
+        hourRows += buildRuledLineHTML(slotKey, 'DAILY', {
+          prefixHTML,
+          defaultBullet: 'event',
+          placeholder: ''
+        });
+      });
+
+      let noteRows = '';
+      for (let i = 0; i < 4; i++) {
+        const slotKey = `DAILY_${isoDate}_NOTE_${i}`;
+        noteRows += buildRuledLineHTML(slotKey, 'DAILY', {
+          defaultBullet: 'note',
+          placeholder: 'Nota rápida del día...'
+        });
+      }
+
+      return `
+        <div class="tn-sheet p-3 sm:p-4">
+          <div class="border-2 border-[#003153] dark:border-slate-500 px-3 py-2 mb-3 flex items-center justify-between bg-[#F8FAFC] dark:bg-slate-800">
+            <span class="font-mono-bujo text-xs font-extrabold tracking-wider text-[#003153] dark:text-white">
+              ${formatLongDateES(isoDate)}
+            </span>
+            <span class="font-mono-bujo text-[10px] font-bold px-2 py-0.5 rounded bg-[#003153] text-white">
+              ${badgeLabel}
+            </span>
+          </div>
+
+          <div class="mb-3">${topRows}</div>
+          <div class="mb-3">${hourRows}</div>
+
+          <div>
+            <div class="font-mono-bujo text-[11px] font-extrabold tracking-wider text-[#003153] dark:text-slate-200 px-1 pb-1 border-b border-[#003153] dark:border-slate-500">
+              NOTAS
+            </div>
+            <div>${noteRows}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDailyModule(container) {
+      const nextIso = addDays(state.dailyBaseDate, 1);
+      const leftLabel = state.dailyBaseDate === todayIso ? 'HOY' : 'DÍA 1';
+      const rightLabel = nextIso === todayIso ? 'HOY' : (state.dailyBaseDate === todayIso ? 'MAÑANA' : 'DÍA 2');
+
+      container.innerHTML = `
+        <div class="no-print flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-daily-prev" type="button" class="px-3 py-1.5 rounded border border-[#003153] font-mono-bujo text-xs font-bold text-[#003153] dark:text-white cursor-pointer">← DÍA ANTERIOR</button>
+            <button id="btn-daily-today" type="button" class="px-3 py-1.5 rounded bg-[#003153] text-white font-mono-bujo text-xs font-bold cursor-pointer">HOY</button>
+            <button id="btn-daily-next" type="button" class="px-3 py-1.5 rounded border border-[#003153] font-mono-bujo text-xs font-bold text-[#003153] dark:text-white cursor-pointer">DÍA SIGUIENTE →</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="font-mono-bujo text-[11px] font-bold text-[#6E5A44]">IR A FECHA:</span>
+            <input id="daily-date-picker" type="date" value="${state.dailyBaseDate}" class="px-2.5 py-1 rounded border border-[#003153] font-mono-bujo text-xs bg-white text-slate-800" />
+          </div>
+        </div>
+
+        <div id="daily-spread-box" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          ${renderDailyPageHTML(state.dailyBaseDate, leftLabel)}
+          ${renderDailyPageHTML(nextIso, rightLabel)}
+        </div>
+      `;
+
+      bindInlineSheetEvents(container);
+    }
+
+    // MÓDULO 04: NOTAS Y COLECCIONES
+    function renderNotesModule(container) {
+      const safeCol = state.activeCollection.replace(/[^a-zA-Z0-9#_-]/g, '_');
+
+      const tabsHTML = state.customCollections.map((col) => {
+        const isActive = col === state.activeCollection;
+        return `
+          <button
+            type="button"
+            data-col="${escapeHTML(col)}"
+            class="collection-tab-btn px-3 py-1.5 rounded font-mono-bujo text-xs font-bold border border-[#003153] cursor-pointer transition ${isActive ? 'bg-[#003153] text-white' : 'bg-white text-[#003153] hover:bg-slate-100'}"
+          >${escapeHTML(col)}</button>
+        `;
+      }).join('');
+
+      let rowsHTML = '';
+      for (let i = 0; i < 26; i++) {
+        const slotKey = `NOTES_${safeCol}_${i}`;
+        const numPrefix = `<span class="font-mono-bujo text-[10px] text-slate-400 w-5 text-right flex-shrink-0">${String(i + 1).padStart(2, '0')}</span>`;
+        rowsHTML += buildRuledLineHTML(slotKey, 'NOTES', {
+          prefixHTML: numPrefix,
+          defaultBullet: 'note',
+          collectionName: state.activeCollection,
+          placeholder: 'Anotar idea, protocolo o nota de colección...'
+        });
+      }
+
+      container.innerHTML = `
+        <div class="no-print flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex flex-wrap items-center gap-2">${tabsHTML}</div>
+          <div class="flex items-center gap-1.5">
+            <input id="input-new-collection" type="text" placeholder="#NuevaColección" class="px-2.5 py-1.5 rounded border border-slate-300 font-mono-bujo text-xs bg-white text-slate-800 focus:outline-none focus:border-[#003153]" />
+            <button id="btn-add-collection" type="button" class="px-3 py-1.5 rounded bg-[#003153] text-white font-mono-bujo text-xs font-bold cursor-pointer">+ COLECCIÓN</button>
+          </div>
+        </div>
+
+        <div class="tn-sheet overflow-hidden">
+          <div class="px-4 py-2.5 bg-[#F1F5F9] dark:bg-slate-800 border-b-2 border-[#003153] dark:border-slate-500 flex items-center justify-between">
+            <span class="font-mono-bujo text-xs font-extrabold tracking-wider text-[#003153] dark:text-white">
+              COLECCIÓN: ${escapeHTML(state.activeCollection)}
+            </span>
+            <span class="font-mono-bujo text-[10px] text-[#6E5A44]">HOJA RAYADA (0.6 CM)</span>
+          </div>
+          <div>${rowsHTML}</div>
+        </div>
+      `;
+
+      bindInlineSheetEvents(container);
+    }
+
+    // Renderizado general
+    function renderAll() {
+      document.querySelectorAll('.module-card').forEach((card) => {
+        if (card.dataset.module === state.activeModule) {
+          card.classList.add('active');
+        } else {
+          card.classList.remove('active');
+        }
+      });
+
+      updateModuleCounters();
+      updateUndoUI();
+
+      const container = document.getElementById('active-sheet-container');
+      if (!container) return;
+
+      if (state.activeModule === 'FUTURE') renderFutureModule(container);
+      else if (state.activeModule === 'WEEKLY') renderWeeklyModule(container);
+      else if (state.activeModule === 'DAILY') renderDailyModule(container);
+      else if (state.activeModule === 'NOTES') renderNotesModule(container);
+    }
+
+    // Campos dinámicos del modal de Nueva Entrada / Edición
+    function updateModalDynamicFields() {
+      const mod = document.getElementById('modal-target-module').value;
+      const box = document.getElementById('modal-dynamic-fields');
+
+      if (mod === 'DAILY') {
+        box.innerHTML = `
+          <div>
+            <label class="block font-mono-bujo text-[11px] font-bold tracking-wider text-[#003153] dark:text-slate-200 mb-1">4A. FECHA</label>
+            <input id="modal-daily-date" type="date" value="${state.dailyBaseDate}" class="w-full px-3 py-2 text-xs font-mono-bujo border border-slate-300 rounded-md bg-white text-slate-800" />
+          </div>
+          <div>
+            <label class="block font-mono-bujo text-[11px] font-bold tracking-wider text-[#003153] dark:text-slate-200 mb-1">4B. SECCIÓN DEL DÍA</label>
+            <select id="modal-daily-section" class="w-full px-3 py-2 text-xs font-mono-bujo border border-slate-300 rounded-md bg-white text-slate-800">
+              <option value="TOP">Lista Superior (8 Renglones)</option>
+              ${HOURS_LIST.map((h) => `<option value="HR_${h}">Agenda Horaria — ${h}</option>`).join('')}
+              <option value="NOTE">Notas Inferiores</option>
+            </select>
+          </div>
+        `;
+      } else if (mod === 'WEEKLY') {
+        box.innerHTML = `
+          <div class="sm:col-span-2">
+            <label class="block font-mono-bujo text-[11px] font-bold tracking-wider text-[#003153] dark:text-slate-200 mb-1">4. BLOQUE SEMANAL</label>
+            <select id="modal-weekly-block" class="w-full px-3 py-2 text-xs font-mono-bujo border border-slate-300 rounded-md bg-white text-slate-800">
+              <option value="IMP">IMPORTANTES</option>
+              <option value="NOTAS">NOTAS</option>
+              <option value="LUN">LUNES (L)</option>
+              <option value="MAR">MARTES (M)</option>
+              <option value="MIE">MIÉRCOLES (M)</option>
+              <option value="JUE">JUEVES (J)</option>
+              <option value="VIE">VIERNES (V)</option>
+              <option value="FDS">SÁBADO / DOMINGO (S - D)</option>
+            </select>
+          </div>
+        `;
+      } else if (mod === 'FUTURE') {
+        box.innerHTML = `
+          <div class="sm:col-span-2">
+            <label class="block font-mono-bujo text-[11px] font-bold tracking-wider text-[#003153] dark:text-slate-200 mb-1">4. FECHA EN REGISTRO FUTURO</label>
+            <input id="modal-future-date" type="date" value="${todayIso}" class="w-full px-3 py-2 text-xs font-mono-bujo border border-slate-300 rounded-md bg-white text-slate-800" />
+          </div>
+        `;
+      } else if (mod === 'NOTES') {
+        box.innerHTML = `
+          <div class="sm:col-span-2">
+            <label class="block font-mono-bujo text-[11px] font-bold tracking-wider text-[#003153] dark:text-slate-200 mb-1">4. COLECCIÓN DESTINO</label>
+            <select id="modal-notes-col" class="w-full px-3 py-2 text-xs font-mono-bujo border border-slate-300 rounded-md bg-white text-slate-800">
+              ${state.customCollections.map((c) => `<option value="${escapeHTML(c)}" ${c === state.activeCollection ? 'selected' : ''}>${escapeHTML(c)}</option>`).join('')}
+            </select>
+          </div>
+        `;
+      }
+    }
+
+    function findFirstFreeSlot(prefix, maxRows) {
+      for (let i = 0; i < maxRows; i++) {
+        const candidate = `${prefix}_${i}`;
+        if (!state.entries[candidate]) return candidate;
+      }
+      return `${prefix}_${maxRows - 1}`;
+    }
+
+    function syncModalBulletButtons(selectedBullet) {
+      state.modalBullet = selectedBullet;
+      document.querySelectorAll('.modal-bullet-btn').forEach((b) => {
+        if (b.dataset.bullet === selectedBullet) {
+          b.classList.add('bg-[#003153]', 'text-white', 'border-[#003153]');
+          b.classList.remove('bg-white', 'text-slate-800', 'border-slate-300');
+        } else {
+          b.classList.remove('bg-[#003153]', 'text-white', 'border-[#003153]');
+          b.classList.add('bg-white', 'text-slate-800', 'border-slate-300');
+        }
+      });
+    }
+
+    function openEditEntryModal(slotKey) {
+      const entry = state.entries[slotKey];
+      if (!entry) return;
+
+      state.editingSlotKey = slotKey;
+      document.getElementById('modal-entry-title').textContent = '✎ EDITAR ENTRADA EN BULLET JOURNAL';
+      document.getElementById('btn-submit-entry').textContent = 'GUARDAR CAMBIOS';
+
+      syncModalBulletButtons(entry.bullet || 'task');
+
+      const targetModSelect = document.getElementById('modal-target-module');
+      targetModSelect.value = entry.module;
+      document.getElementById('modal-context').value = entry.context || 'TRABAJO';
+
+      updateModalDynamicFields();
+
+      const parts = slotKey.split('_');
+      if (entry.module === 'DAILY') {
+        const dateEl = document.getElementById('modal-daily-date');
+        const secEl = document.getElementById('modal-daily-section');
+        if (dateEl && parts[1]) dateEl.value = parts[1];
+        if (secEl) {
+          if (parts[2] === 'TOP') secEl.value = 'TOP';
+          else if (parts[2] === 'NOTE') secEl.value = 'NOTE';
+          else if (parts[2] === 'HR' && parts[3]) secEl.value = `HR_${parts[3]}`;
+        }
+      } else if (entry.module === 'WEEKLY') {
+        const blkEl = document.getElementById('modal-weekly-block');
+        if (blkEl && parts[2]) blkEl.value = parts[2];
+      } else if (entry.module === 'FUTURE') {
+        const fDateEl = document.getElementById('modal-future-date');
+        if (fDateEl && parts[1] && parts[2] && parts[3]) {
+          fDateEl.value = `${parts[1]}-${parts[2]}-${parts[3]}`;
+        }
+      } else if (entry.module === 'NOTES') {
+        const colEl = document.getElementById('modal-notes-col');
+        if (colEl) colEl.value = entry.collectionName || state.activeCollection;
+      }
+
+      const textInput = document.getElementById('modal-entry-text');
+      textInput.value = entry.text || '';
+
+      document.getElementById('modal-new-entry').classList.remove('hidden');
+      setTimeout(() => textInput.focus(), 60);
+    }
+
+    // Exportación a PDF completa sobre fondo blanco limpio
+    async function exportCurrentSheetToPDF() {
+      const btn = document.getElementById('btn-export-pdf');
+      const appShell = document.getElementById('app-shell');
+      const originalText = btn.textContent;
+      const prevScrollY = window.scrollY;
+      btn.textContent = 'GENERANDO PDF...';
+      btn.disabled = true;
+
+      const isLandscape = state.activeModule === 'FUTURE';
+      const captureWidth = isLandscape ? 1000 : 730;
+
+      const moduleNames = {
+        FUTURE: 'REGISTRO FUTURO',
+        WEEKLY: 'REGISTRO SEMANAL',
+        DAILY: 'REGISTRO DIARIO',
+        NOTES: `NOTAS Y COLECCIONES (${state.activeCollection})`
+      };
+
+      const sourceNode = document.getElementById('active-sheet-container').cloneNode(true);
+      sourceNode.querySelectorAll('.no-print, .row-edit-btn, .row-delete-btn').forEach((el) => el.remove());
+
+      const weeklyGrid = sourceNode.querySelector('#weekly-grid-box');
+      if (weeklyGrid) {
+        weeklyGrid.style.display = 'grid';
+        weeklyGrid.style.gridTemplateColumns = '1fr 1fr';
+      }
+      const dailySpread = sourceNode.querySelector('#daily-spread-box');
+      if (dailySpread) {
+        dailySpread.style.display = 'grid';
+        dailySpread.style.gridTemplateColumns = '1fr 1fr';
+        dailySpread.style.gap = '12px';
+      }
+      if (state.activeModule === 'FUTURE') {
+        const futureGrid = sourceNode.querySelector('.grid');
+        if (futureGrid) {
+          futureGrid.style.display = 'grid';
+          futureGrid.style.gridTemplateColumns = 'repeat(3, 1fr)';
+          futureGrid.style.gap = '10px';
+        }
+      }
+
+      const targetRowHeight = state.activeModule === 'FUTURE' ? '16px' : state.activeModule === 'DAILY' ? '18px' : '20px';
+      sourceNode.querySelectorAll('.tn-ruled-row').forEach((row) => {
+        row.style.height = targetRowHeight;
+        row.style.minHeight = targetRowHeight;
+        row.style.backgroundColor = '#FFFFFF';
+        row.style.borderBottom = '1px solid #CBD5E1';
+      });
+
+      sourceNode.querySelectorAll('input.tn-ruled-input').forEach((inp) => {
+        const span = document.createElement('span');
+        span.textContent = inp.value || '';
+        span.style.fontSize = '10.5px';
+        span.style.lineHeight = targetRowHeight;
+        span.style.color = '#0F172A';
+        span.style.flex = '1';
+        span.style.whiteSpace = 'nowrap';
+        span.style.overflow = 'hidden';
+        if (inp.classList.contains('text-done')) {
+          span.style.textDecoration = 'line-through';
+          span.style.opacity = '0.6';
+        }
+        inp.replaceWith(span);
+      });
+
+      const wrapper = document.createElement('div');
+      wrapper.style.position = 'relative';
+      wrapper.style.width = `${captureWidth}px`;
+      wrapper.style.margin = '0 auto';
+      wrapper.style.backgroundColor = '#FFFFFF';
+      wrapper.style.color = '#003153';
+      wrapper.style.padding = '14px';
+
+      wrapper.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; border-bottom:2px solid #003153; padding-bottom:6px; margin-bottom:10px; font-family:'JetBrains Mono', monospace;">
+          <div>
+            <div style="font-size:9px; letter-spacing:0.12em; color:#6E5A44;">BULLET JOURNAL PRO × TRAVELER'S NOTEBOOK</div>
+            <div style="font-size:15px; font-weight:800; color:#003153;">${moduleNames[state.activeModule]}</div>
+          </div>
+          <div style="font-size:10px; font-weight:700; color:#003153;">FECHA: ${todayIso}</div>
+        </div>
+        <div style="border:1.5px solid #003153; padding:8px; background-color:#FFFFFF;"></div>
+      `;
+      wrapper.lastElementChild.appendChild(sourceNode);
+
+      try {
+        appShell.style.display = 'none';
+        window.scrollTo(0, 0);
+        document.body.appendChild(wrapper);
+
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+        if (typeof html2pdf !== 'undefined') {
+          const opt = {
+            margin: 5,
+            filename: `Bullet_Journal_${state.activeModule}_${todayIso}.pdf`,
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: {
+              scale: 2,
+              useCORS: true,
+              scrollX: 0,
+              scrollY: 0,
+              backgroundColor: '#FFFFFF'
+            },
+            jsPDF: {
+              unit: 'mm',
+              format: 'letter',
+              orientation: isLandscape ? 'landscape' : 'portrait'
+            }
+          };
+          await html2pdf().set(opt).from(wrapper).save();
+          showToast('PDF descargado correctamente.', false);
+        } else {
+          window.print();
+        }
+      } catch (err) {
+        console.error('Error exportando PDF:', err);
+        window.print();
+      } finally {
+        wrapper.remove();
+        appShell.style.display = '';
+        window.scrollTo(0, prevScrollY);
+        btn.textContent = originalText;
+        btn.disabled = false;
+      }
+    }
+
+    // Modal de confirmación y Toast
+    let confirmCallback = null;
+    function openConfirmModal(title, message, onAccept) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onAccept;
+      document.getElementById('modal-confirm').classList.remove('hidden');
+    }
+
+    let toastTimer = null;
+    function showToast(msg, allowUndo = false) {
+      const bar = document.getElementById('toast-bar');
+      const msgEl = document.getElementById('toast-message');
+      const undoBtn = document.getElementById('btn-toast-undo');
+
+      msgEl.textContent = msg;
+      if (allowUndo && state.undoStack.length > 0) {
+        undoBtn.classList.remove('hidden');
+      } else {
+        undoBtn.classList.add('hidden');
+      }
+
+      bar.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        bar.classList.add('hidden');
+      }, 5500);
+    }
+
+    // Enlace de eventos globales
+    function bindGlobalEvents() {
+      // Filtros superiores TODAS / TRABAJO / PERSONAL
+      document.querySelectorAll('.ctx-btn').forEach((btn) => {
+        btn.onclick = () => {
+          state.contextFilter = btn.dataset.context;
+          document.querySelectorAll('.ctx-btn').forEach((b) => {
+            if (b.dataset.context === state.contextFilter) {
+              b.classList.add('bg-[#003153]', 'text-white');
+              b.classList.remove('bg-transparent', 'text-[#003153]');
+            } else {
+              b.classList.remove('bg-[#003153]', 'text-white');
+              b.classList.add('bg-transparent', 'text-[#003153]');
+            }
+          });
+          renderAll();
+        };
+      });
+
+      // Navegación entre los 4 módulos principales
+      document.querySelectorAll('.module-card').forEach((card) => {
+        card.onclick = () => {
+          state.activeModule = card.dataset.module;
+          renderAll();
+        };
+      });
+
+      // Modo claro / oscuro
+      document.getElementById('btn-theme-toggle').onclick = () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        document.getElementById('btn-theme-toggle').textContent = isDark ? '☀️' : '🌙';
+      };
+
+      // Botones Deshacer (cabecera y toast)
+      document.getElementById('btn-undo-header').onclick = undoLastDeletion;
+      document.getElementById('btn-toast-undo').onclick = () => {
+        document.getElementById('toast-bar').classList.add('hidden');
+        undoLastDeletion();
+      };
+
+      // Modal + NUEVA ENTRADA
+      document.getElementById('btn-new-entry').onclick = () => {
+        state.editingSlotKey = null;
+        document.getElementById('modal-entry-title').textContent = '+ NUEVA ENTRADA EN BULLET JOURNAL';
+        document.getElementById('btn-submit-entry').textContent = 'ANOTAR EN HOJA';
+        syncModalBulletButtons('task');
+        document.getElementById('modal-target-module').value = state.activeModule;
+        document.getElementById('modal-context').value = state.contextFilter === 'PERSONAL' ? 'PERSONAL' : 'TRABAJO';
+        document.getElementById('modal-entry-text').value = '';
+        updateModalDynamicFields();
+        document.getElementById('modal-new-entry').classList.remove('hidden');
+        setTimeout(() => document.getElementById('modal-entry-text').focus(), 60);
+      };
+
+      document.getElementById('btn-close-new-modal').onclick = () => {
+        state.editingSlotKey = null;
+        document.getElementById('modal-new-entry').classList.add('hidden');
+      };
+      document.getElementById('btn-cancel-new-modal').onclick = () => {
+        state.editingSlotKey = null;
+        document.getElementById('modal-new-entry').classList.add('hidden');
+      };
+      document.getElementById('modal-target-module').onchange = updateModalDynamicFields;
+
+      document.querySelectorAll('.modal-bullet-btn').forEach((btn) => {
+        btn.onclick = () => {
+          syncModalBulletButtons(btn.dataset.bullet);
+        };
+      });
+
+      document.getElementById('form-new-entry').onsubmit = async (e) => {
+        e.preventDefault();
+        const mod = document.getElementById('modal-target-module').value;
+        const context = document.getElementById('modal-context').value;
+        const text = document.getElementById('modal-entry-text').value.trim();
+        if (!text) return;
+
+        const prevSlotKey = state.editingSlotKey;
+        let slotKey = '';
+        let extraMeta = {};
+
+        if (mod === 'DAILY') {
+          const dVal = document.getElementById('modal-daily-date').value || state.dailyBaseDate;
+          const sec = document.getElementById('modal-daily-section').value;
+          state.dailyBaseDate = dVal;
+          const expectedPrefix = sec === 'TOP' ? `DAILY_${dVal}_TOP_` : sec === 'NOTE' ? `DAILY_${dVal}_NOTE_` : `DAILY_${dVal}_${sec}`;
+          if (prevSlotKey && (prevSlotKey === expectedPrefix || prevSlotKey.startsWith(expectedPrefix))) {
+            slotKey = prevSlotKey;
+          } else if (sec === 'TOP') {
+            slotKey = findFirstFreeSlot(`DAILY_${dVal}_TOP`, 8);
+          } else if (sec === 'NOTE') {
+            slotKey = findFirstFreeSlot(`DAILY_${dVal}_NOTE`, 4);
+          } else {
+            slotKey = `DAILY_${dVal}_${sec}`;
+          }
+        } else if (mod === 'WEEKLY') {
+          const weekIso = prevSlotKey && prevSlotKey.startsWith('WEEKLY_')
+            ? prevSlotKey.split('_')[1]
+            : toISODate(getMondayOfWeek(state.weeklyOffset));
+          const blk = document.getElementById('modal-weekly-block').value;
+          const expectedPrefix = `WEEKLY_${weekIso}_${blk}_`;
+          if (prevSlotKey && prevSlotKey.startsWith(expectedPrefix)) {
+            slotKey = prevSlotKey;
+          } else {
+            slotKey = findFirstFreeSlot(`WEEKLY_${weekIso}_${blk}`, 9);
+          }
+        } else if (mod === 'FUTURE') {
+          const fDate = document.getElementById('modal-future-date').value || todayIso;
+          const [fy, fm, fd] = fDate.split('-');
+          state.futureStartYear = Number(fy);
+          state.futureStartMonth = Number(fm) - 1;
+          slotKey = `FUTURE_${fy}_${fm}_${fd}`;
+        } else if (mod === 'NOTES') {
+          const col = document.getElementById('modal-notes-col').value || state.activeCollection;
+          state.activeCollection = col;
+          const safeCol = col.replace(/[^a-zA-Z0-9#_-]/g, '_');
+          const expectedPrefix = `NOTES_${safeCol}_`;
+          if (prevSlotKey && prevSlotKey.startsWith(expectedPrefix)) {
+            slotKey = prevSlotKey;
+          } else {
+            slotKey = findFirstFreeSlot(`NOTES_${safeCol}`, 26);
+          }
+          extraMeta = { collectionName: col };
+        }
+
+        if (prevSlotKey && prevSlotKey !== slotKey) {
+          await removeEntryFromCloud(prevSlotKey, false);
+        }
+
+        await saveEntryToCloud({
+          slotKey,
+          module: mod,
+          context,
+          bullet: state.modalBullet,
+          text,
+          updatedAt: Date.now(),
+          ...extraMeta
+        });
+
+        state.editingSlotKey = null;
+        state.activeModule = mod;
+        document.getElementById('modal-new-entry').classList.add('hidden');
+        renderAll();
+        showToast(prevSlotKey ? 'Entrada actualizada correctamente.' : 'Anotado en la hoja correctamente.', false);
+      };
+
+      // Exportar PDF
+      document.getElementById('btn-export-pdf').onclick = exportCurrentSheetToPDF;
+
+      // Botón RESET
+      document.getElementById('btn-reset-all').onclick = () => {
+        const keys = Object.keys(state.entries);
+        if (keys.length === 0) {
+          showToast('El cuaderno ya está limpio.', false);
+          return;
+        }
+        openConfirmModal(
+          'VACIAR CUADERNO COMPLETO',
+          `Se eliminarán los ${keys.length} registros actuales de tu Bullet Journal. Podrás recuperarlos presionando Deshacer.`,
+          async () => {
+            const batch = keys.map((k) => JSON.parse(JSON.stringify(state.entries[k])));
+            state.undoStack.push(batch);
+            updateUndoUI();
+
+            for (const k of keys) {
+              await removeEntryFromCloud(k, false);
+            }
+            renderAll();
+            showToast('Cuaderno vaciado. Usa Deshacer si deseas restaurar.', true);
+          }
+        );
+      };
+
+      // Confirmación modal
+      document.getElementById('btn-confirm-cancel').onclick = () => document.getElementById('modal-confirm').classList.add('hidden');
+      document.getElementById('btn-confirm-accept').onclick = async () => {
+        document.getElementById('modal-confirm').classList.add('hidden');
+        if (typeof confirmCallback === 'function') {
+          await confirmCallback();
+          confirmCallback = null;
+        }
+      };
+
+      // Salir / Cambiar de usuario
+      document.getElementById('btn-logout').onclick = async () => {
+        if (state.unsubscribeSnapshot) state.unsubscribeSnapshot();
+        if (auth) {
+          try { await signOut(auth); } catch (_) {}
+        }
+        document.getElementById('app-shell').classList.add('hidden');
+        document.getElementById('auth-screen').classList.remove('hidden');
+      };
+
+      // Botones de acceso en pantalla de inicio
+      document.getElementById('btn-google-login').onclick = async () => {
+        const customName = document.getElementById('auth-display-name').value.trim() || 'FERNANDO';
+        if (!auth) { enterLocalSession(customName); return; }
+        try {
+          await signInWithPopup(auth, new GoogleAuthProvider());
+        } catch (err) {
+          if (!isPreviewSandbox) {
+            const msg = err && err.code === 'auth/unauthorized-domain'
+              ? 'Autoriza este dominio en Firebase → Authentication → Settings → Authorized domains.'
+              : 'No se pudo completar el acceso con Google. Verifica tu ventana emergente.';
+            showToast(msg, false);
+            return;
+          }
+          try {
+            await signInAnonymously(auth);
+            document.getElementById('user-badge-label').textContent = `BULLET JOURNAL DE ${customName.toUpperCase()}`;
+          } catch (_) {
+            enterLocalSession(customName);
+          }
+        }
+      };
+
+      document.getElementById('email-auth-form').onsubmit = async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('auth-display-name').value.trim();
+        const email = document.getElementById('auth-email').value.trim();
+        const password = document.getElementById('auth-password').value;
+        const headerName = name || (email ? email.split('@')[0] : 'FERNANDO');
+
+        if (!auth) { enterLocalSession(headerName); return; }
+        try {
+          await signInWithEmailAndPassword(auth, email, password);
+        } catch (err) {
+          if (!isPreviewSandbox) {
+            showToast('Correo o contraseña incorrectos, o cuenta aún no creada.', false);
+            return;
+          }
+          try {
+            await signInAnonymously(auth);
+            document.getElementById('user-badge-label').textContent = `BULLET JOURNAL DE ${headerName.toUpperCase()}`;
+          } catch (_) {
+            enterLocalSession(headerName);
+          }
+        }
+      };
+
+      document.getElementById('btn-email-register').onclick = async () => {
+        const name = document.getElementById('auth-display-name').value.trim();
+        const email = document.getElementById('auth-email').value.trim();
+        const password = document.getElementById('auth-password').value;
+        const headerName = name || (email ? email.split('@')[0] : 'FERNANDO');
+
+        if (!auth) { enterLocalSession(headerName); return; }
+        try {
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          if (name && cred.user) await updateProfile(cred.user, { displayName: name });
+        } catch (err) {
+          if (!isPreviewSandbox) {
+            showToast('No se pudo crear la cuenta (verifica correo válido y mínimo 6 caracteres).', false);
+            return;
+          }
+          try {
+            await signInAnonymously(auth);
+            document.getElementById('user-badge-label').textContent = `BULLET JOURNAL DE ${headerName.toUpperCase()}`;
+          } catch (_) {
+            enterLocalSession(headerName);
+          }
+        }
+      };
+
+      document.getElementById('btn-guest-mode').onclick = async () => {
+        const customName = document.getElementById('auth-display-name').value.trim() || 'FERNANDO';
+        if (!auth) { enterLocalSession(customName); return; }
+        try {
+          await signInAnonymously(auth);
+          document.getElementById('user-badge-label').textContent = `BULLET JOURNAL DE ${customName.toUpperCase()}`;
+        } catch (_) {
+          enterLocalSession(customName);
+        }
+      };
+    }
+
+    window.onload = () => {
+      bindGlobalEvents();
+      initFirebaseAuth();
+    };
+  </script>
+</body>
+</html>
