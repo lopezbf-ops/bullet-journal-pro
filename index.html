@@ -1758,18 +1758,17 @@
       state.entries[slotKey] = entryPayload;
       saveLocalBackup();
 
-      // 2. Cerrar modal y refrescar hoja al instante (sin bloquear por red)
-      state.editingSlotKey = null;
+      // 2. Cambiar al módulo destino, cerrar el modal de inmediato y renderizar la hoja
       state.activeModule = mod;
-      document.getElementById('modal-new-entry').classList.add('hidden');
+      closeEntryModal();
       renderAll();
-      showToast(prevSlotKey ? 'Entrada actualizada correctamente.' : 'Anotado en la hoja correctamente.', false);
+      showToast(prevSlotKey ? 'Entrada actualizada.' : 'Anotado en la hoja.', false);
 
-      // 3. Enviar a Firestore en segundo plano
+      // 3. Sincronizar con Firestore en segundo plano sin bloquear la interfaz
       saveEntryToCloud(entryPayload);
     };
 
-    // Exportación directa a PDF sin páginas en blanco
+    // Exportación directa a PDF sin páginas en blanco ni recortes laterales
     function exportCurrentSheetToPDF() {
       const sheet = document.querySelector('#active-sheet-container .tn-sheet');
       if (!sheet) return;
@@ -1781,20 +1780,22 @@
       const wasDark = document.documentElement.classList.contains('dark');
       if (wasDark) document.documentElement.classList.remove('dark');
 
-      // Capa temporal visible en primer plano para que html2canvas capture todo el contenido sin páginas en blanco
+      // Capa temporal anclada en (0, 0) para evitar desplazamientos o recortes laterales en html2canvas
       const overlay = document.createElement('div');
       overlay.style.position = 'fixed';
-      overlay.style.inset = '0';
-      overlay.style.backgroundColor = 'rgba(248, 250, 252, 0.96)';
+      overlay.style.top = '0';
+      overlay.style.left = '0';
+      overlay.style.width = '100vw';
+      overlay.style.height = '100vh';
+      overlay.style.backgroundColor = '#F8FAFC';
       overlay.style.zIndex = '9999';
-      overlay.style.display = 'flex';
-      overlay.style.flexDirection = 'column';
-      overlay.style.alignItems = 'center';
-      overlay.style.justifyContent = 'flex-start';
-      overlay.style.padding = '16px';
       overlay.style.overflow = 'auto';
 
       const statusBanner = document.createElement('div');
+      statusBanner.style.position = 'fixed';
+      statusBanner.style.top = '16px';
+      statusBanner.style.right = '16px';
+      statusBanner.style.zIndex = '10000';
       statusBanner.style.fontFamily = "'JetBrains Mono', monospace";
       statusBanner.style.fontSize = '12px';
       statusBanner.style.fontWeight = '700';
@@ -1802,9 +1803,8 @@
       statusBanner.style.backgroundColor = '#003153';
       statusBanner.style.padding = '8px 16px';
       statusBanner.style.borderRadius = '6px';
-      statusBanner.style.marginBottom = '12px';
+      statusBanner.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.15)';
       statusBanner.textContent = 'GENERANDO PDF DE LA HOJA...';
-      overlay.appendChild(statusBanner);
 
       const clone = sheet.cloneNode(true);
       clone.querySelectorAll('.no-print').forEach((el) => el.remove());
@@ -1827,12 +1827,17 @@
         inp.replaceWith(span);
       });
 
+      const captureWidth = 1040;
       const wrapper = document.createElement('div');
-      wrapper.style.width = '980px';
-      wrapper.style.maxWidth = '980px';
+      wrapper.style.position = 'absolute';
+      wrapper.style.top = '0';
+      wrapper.style.left = '0';
+      wrapper.style.margin = '0';
+      wrapper.style.width = `${captureWidth}px`;
+      wrapper.style.maxWidth = `${captureWidth}px`;
       wrapper.style.backgroundColor = '#FFFFFF';
       wrapper.style.color = '#1E293B';
-      wrapper.style.padding = '10px';
+      wrapper.style.padding = '12px';
       wrapper.style.setProperty('--bg-paper', '#FFFFFF');
       wrapper.style.setProperty('--bg-surface', '#FFFFFF');
       wrapper.style.setProperty('--bg-ruled-header', '#F1F5F9');
@@ -1846,6 +1851,7 @@
 
       overlay.appendChild(wrapper);
       document.body.appendChild(overlay);
+      document.body.appendChild(statusBanner);
 
       const fileName = `BulletJournal_${state.activeModule}_${state.selectedDate}.pdf`;
       const opt = {
@@ -1856,11 +1862,14 @@
           scale: 2,
           useCORS: true,
           backgroundColor: '#FFFFFF',
+          x: 0,
+          y: 0,
+          width: captureWidth,
+          windowWidth: captureWidth,
           scrollX: 0,
-          scrollY: 0,
-          windowWidth: 1100
+          scrollY: 0
         },
-        jsPDF: { unit: 'mm', format: 'letter', orientation: 'portrait' }
+        jsPDF: { unit: 'mm', format: 'letter', orientation: 'landscape' }
       };
 
       requestAnimationFrame(() => {
@@ -1871,6 +1880,7 @@
             .save()
             .then(() => {
               overlay.remove();
+              statusBanner.remove();
               if (wasDark) document.documentElement.classList.add('dark');
               window.scrollTo(prevScrollX, prevScrollY);
               showToast(`PDF descargado: ${fileName}`, false);
@@ -1878,6 +1888,7 @@
             .catch((err) => {
               console.error('Error al generar PDF:', err);
               overlay.remove();
+              statusBanner.remove();
               if (wasDark) document.documentElement.classList.add('dark');
               window.scrollTo(prevScrollX, prevScrollY);
               window.print();
