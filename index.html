@@ -102,7 +102,7 @@
       outline: none;
       width: 100%;
       height: 100%;
-      font-size: 0.8rem;
+      font-size: 0.92rem;
       line-height: 0.6cm;
       color: var(--ink-text);
       padding: 0;
@@ -118,13 +118,13 @@
       opacity: 0.45;
     }
 
-    /* Símbolos oficiales de Ryder Carroll */
+    /* Símbolos oficiales de Ryder Carroll (+15% tamaño para mayor legibilidad) */
     .bujo-bullet-btn {
       font-family: 'JetBrains Mono', monospace;
       font-weight: 700;
-      font-size: 0.9rem;
-      width: 1.3rem;
-      height: 1.3rem;
+      font-size: 1.05rem;
+      width: 1.48rem;
+      height: 1.38rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -162,14 +162,14 @@
       opacity: 0.45;
     }
 
-    /* Botones discretos de edición y borrado en cada renglón ocupado */
+    /* Botones discretos de edición y borrado en cada renglón ocupado (+15% tamaño) */
     .row-edit-btn,
     .row-delete-btn {
-      opacity: 0.42;
+      opacity: 0.58;
       color: var(--ink-muted);
-      font-size: 0.74rem;
-      width: 1.18rem;
-      height: 1.18rem;
+      font-size: 0.86rem;
+      width: 1.36rem;
+      height: 1.32rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -302,7 +302,7 @@
   </div>
 
   <!-- APLICACIÓN PRINCIPAL -->
-  <div id="app-shell" class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
+  <div id="app-shell" class="max-w-7xl mx-auto px-3 sm:px-6 py-3 sm:py-4">
 
     <!-- NIVEL 1: BARRA SUPERIOR DE CONTEXTO Y ACCIONES -->
     <header class="no-print">
@@ -327,7 +327,7 @@
             <span id="sync-status-text">BÓVEDA SEGURA</span>
           </div>
 
-          <button id="btn-theme-toggle" type="button" title="Cambiar tema claro/oscuro" class="w-9 h-9 rounded-full border border-[#003153] dark:border-slate-500 flex items-center justify-center text-sm cursor-pointer hover:bg-black/5 transition">
+          <button id="btn-theme-toggle" type="button" title="Cambiar tema claro/oscuro" class="w-9 h-9 rounded-full border border-[#003153] dark:border-slate-500 flex items-center justify-center text-base cursor-pointer hover:bg-black/5 transition">
             🌙
           </button>
 
@@ -357,18 +357,18 @@
       <hr class="border-t-2 border-[#003153] dark:border-slate-600 my-1" />
 
       <!-- NIVEL 2: CLAVE BUJO OFICIAL (Debajo de la línea divisoria) -->
-      <div class="mt-3 mb-4 tn-sheet px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="mt-2.5 mb-3 tn-sheet px-4 py-2 flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono-bujo text-xs">
           <span class="font-extrabold tracking-wider text-[#003153] dark:text-slate-100">CLAVE BUJO:</span>
-          <span><strong class="text-[#003153] dark:text-sky-300">•</strong> Tarea</span>
-          <span><strong class="text-emerald-600">×</strong> Completada</span>
-          <span><strong class="text-[#6E5A44]">&gt;</strong> Migrada</span>
-          <span><strong class="text-sky-600">&lt;</strong> Programada</span>
-          <span><strong class="text-slate-400">~</strong> Cancelada</span>
-          <span><strong class="text-[#003153] dark:text-sky-300">o</strong> Evento</span>
-          <span><strong class="text-[#6E5A44]">—</strong> Nota</span>
-          <span><strong class="text-amber-600">*</strong> Prioridad</span>
-          <span><strong class="text-purple-600">!</strong> Idea</span>
+          <span><strong class="text-sm text-[#003153] dark:text-sky-300">•</strong> Tarea</span>
+          <span><strong class="text-sm text-emerald-600">×</strong> Completada</span>
+          <span><strong class="text-sm text-[#6E5A44]">&gt;</strong> Migrada</span>
+          <span><strong class="text-sm text-sky-600">&lt;</strong> Programada</span>
+          <span><strong class="text-sm text-slate-400">~</strong> Cancelada</span>
+          <span><strong class="text-sm text-[#003153] dark:text-sky-300">o</strong> Evento</span>
+          <span><strong class="text-sm text-[#6E5A44]">—</strong> Nota</span>
+          <span><strong class="text-sm text-amber-600">*</strong> Prioridad</span>
+          <span><strong class="text-sm text-purple-600">!</strong> Idea</span>
         </div>
         <div id="user-badge-label" class="font-mono-bujo text-[11px] font-bold tracking-wider text-[#6E5A44] dark:text-amber-300">
           BULLET JOURNAL DE FERNANDO
@@ -376,7 +376,7 @@
       </div>
 
       <!-- NIVEL 3: LOS 4 PANELES DE MÓDULOS EN EL ORDEN SOLICITADO -->
-      <nav class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+      <nav class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-3.5">
         <button type="button" data-module="FUTURE" class="module-card">
           <div class="flex items-center justify-between mb-1">
             <span class="font-mono-bujo text-[10px] font-bold tracking-wider text-[#6E5A44]">01 · HORIZONTE MENSUAL</span>
@@ -993,7 +993,7 @@
 
       if (prefixHTML) {
         const prefixSpan = document.createElement('span');
-        prefixSpan.className = 'font-mono-bujo text-[11px] font-bold text-slate-500 dark:text-slate-400 select-none flex-shrink-0';
+        prefixSpan.className = 'font-mono-bujo text-[12.5px] font-bold text-slate-500 dark:text-slate-400 select-none flex-shrink-0';
         prefixSpan.innerHTML = prefixHTML;
         row.appendChild(prefixSpan);
       }
@@ -1066,7 +1066,7 @@
         ctxTag.type = 'button';
         ctxTag.title = 'Clic para cambiar entre Trabajo (LAB) y Personal (PERS)';
         const isWork = entry.context === 'TRABAJO';
-        ctxTag.className = `no-print px-1.5 py-0.2 rounded font-mono-bujo text-[9px] font-bold tracking-wider flex-shrink-0 cursor-pointer ${
+        ctxTag.className = `no-print px-1.5 py-0.5 rounded font-mono-bujo text-[10.5px] font-bold tracking-wider flex-shrink-0 cursor-pointer ${
           isWork
             ? 'bg-slate-200 text-[#003153] dark:bg-slate-700 dark:text-sky-300'
             : 'bg-amber-100 text-[#6E5A44] dark:bg-amber-900/50 dark:text-amber-300'
@@ -1294,10 +1294,10 @@
     function renderDailyModule(container) {
       const dISO = state.selectedDate;
       const sheet = document.createElement('div');
-      sheet.className = 'tn-sheet p-4 sm:p-6';
+      sheet.className = 'tn-sheet p-3.5 sm:p-5';
 
       const header = document.createElement('div');
-      header.className = 'flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b-2 border-[#003153] dark:border-slate-600';
+      header.className = 'flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-3 border-b-2 border-[#003153] dark:border-slate-600';
       header.innerHTML = `
         <div>
           <div class="font-mono-bujo text-[10px] font-bold tracking-[0.18em] text-[#6E5A44]">BULLET JOURNAL PRO × TRAVELER'S NOTEBOOK</div>
@@ -1313,11 +1313,11 @@
       sheet.appendChild(header);
 
       const twoCols = document.createElement('div');
-      twoCols.className = 'grid grid-cols-1 lg:grid-cols-2 gap-4';
+      twoCols.className = 'grid grid-cols-1 lg:grid-cols-2 gap-3.5';
 
       // Página Izquierda: Prioridades del Día (8) + Tareas y Eventos (16)
       const leftCol = document.createElement('div');
-      leftCol.className = 'space-y-4';
+      leftCol.className = 'space-y-3.5';
 
       const prioBox = document.createElement('div');
       prioBox.className = 'border-[1.5px] border-[#003153] dark:border-slate-600 rounded overflow-hidden bg-white dark:bg-[#1A2029]';
@@ -1350,7 +1350,7 @@
 
       // Página Derecha: Agenda Horaria 05:00-23:00 (19) + Notas e Ideas (5)
       const rightCol = document.createElement('div');
-      rightCol.className = 'space-y-4';
+      rightCol.className = 'space-y-3.5';
 
       const schedBox = document.createElement('div');
       schedBox.className = 'border-[1.5px] border-[#003153] dark:border-slate-600 rounded overflow-hidden bg-white dark:bg-[#1A2029]';
@@ -1774,10 +1774,37 @@
       const sheet = document.querySelector('#active-sheet-container .tn-sheet');
       if (!sheet) return;
 
-      showToast('Generando PDF de la hoja...', false);
+      const prevScrollX = window.scrollX;
+      const prevScrollY = window.scrollY;
+      window.scrollTo(0, 0);
 
       const wasDark = document.documentElement.classList.contains('dark');
       if (wasDark) document.documentElement.classList.remove('dark');
+
+      // Capa temporal visible en primer plano para que html2canvas capture todo el contenido sin páginas en blanco
+      const overlay = document.createElement('div');
+      overlay.style.position = 'fixed';
+      overlay.style.inset = '0';
+      overlay.style.backgroundColor = 'rgba(248, 250, 252, 0.96)';
+      overlay.style.zIndex = '9999';
+      overlay.style.display = 'flex';
+      overlay.style.flexDirection = 'column';
+      overlay.style.alignItems = 'center';
+      overlay.style.justifyContent = 'flex-start';
+      overlay.style.padding = '16px';
+      overlay.style.overflow = 'auto';
+
+      const statusBanner = document.createElement('div');
+      statusBanner.style.fontFamily = "'JetBrains Mono', monospace";
+      statusBanner.style.fontSize = '12px';
+      statusBanner.style.fontWeight = '700';
+      statusBanner.style.color = '#FFFFFF';
+      statusBanner.style.backgroundColor = '#003153';
+      statusBanner.style.padding = '8px 16px';
+      statusBanner.style.borderRadius = '6px';
+      statusBanner.style.marginBottom = '12px';
+      statusBanner.textContent = 'GENERANDO PDF DE LA HOJA...';
+      overlay.appendChild(statusBanner);
 
       const clone = sheet.cloneNode(true);
       clone.querySelectorAll('.no-print').forEach((el) => el.remove());
@@ -1789,6 +1816,11 @@
         const span = document.createElement('span');
         span.className = inp.className;
         span.style.display = 'inline-block';
+        span.style.flex = '1';
+        span.style.minWidth = '0';
+        span.style.fontSize = '0.92rem';
+        span.style.lineHeight = '0.6cm';
+        span.style.color = '#1E293B';
         span.style.overflow = 'hidden';
         span.style.whiteSpace = 'nowrap';
         span.textContent = origInputs[idx] ? origInputs[idx].value : inp.value;
@@ -1796,15 +1828,24 @@
       });
 
       const wrapper = document.createElement('div');
-      wrapper.style.position = 'fixed';
-      wrapper.style.top = '0';
-      wrapper.style.left = '0';
-      wrapper.style.width = '1020px';
+      wrapper.style.width = '980px';
+      wrapper.style.maxWidth = '980px';
       wrapper.style.backgroundColor = '#FFFFFF';
-      wrapper.style.padding = '12px';
-      wrapper.style.zIndex = '-9999';
+      wrapper.style.color = '#1E293B';
+      wrapper.style.padding = '10px';
+      wrapper.style.setProperty('--bg-paper', '#FFFFFF');
+      wrapper.style.setProperty('--bg-surface', '#FFFFFF');
+      wrapper.style.setProperty('--bg-ruled-header', '#F1F5F9');
+      wrapper.style.setProperty('--ink-prussian', '#003153');
+      wrapper.style.setProperty('--ink-sepia', '#6E5A44');
+      wrapper.style.setProperty('--ink-text', '#1E293B');
+      wrapper.style.setProperty('--ink-muted', '#64748B');
+      wrapper.style.setProperty('--border-strong', '#003153');
+      wrapper.style.setProperty('--border-rule', '#CBD5E1');
       wrapper.appendChild(clone);
-      document.body.appendChild(wrapper);
+
+      overlay.appendChild(wrapper);
+      document.body.appendChild(overlay);
 
       const fileName = `BulletJournal_${state.activeModule}_${state.selectedDate}.pdf`;
       const opt = {
@@ -1817,27 +1858,32 @@
           backgroundColor: '#FFFFFF',
           scrollX: 0,
           scrollY: 0,
-          x: 0,
-          y: 0
+          windowWidth: 1100
         },
         jsPDF: { unit: 'mm', format: 'letter', orientation: 'portrait' }
       };
 
-      html2pdf()
-        .set(opt)
-        .from(wrapper)
-        .save()
-        .then(() => {
-          wrapper.remove();
-          if (wasDark) document.documentElement.classList.add('dark');
-          showToast(`PDF descargado: ${fileName}`, false);
-        })
-        .catch((err) => {
-          console.error('Error al generar PDF:', err);
-          wrapper.remove();
-          if (wasDark) document.documentElement.classList.add('dark');
-          window.print();
-        });
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          html2pdf()
+            .set(opt)
+            .from(wrapper)
+            .save()
+            .then(() => {
+              overlay.remove();
+              if (wasDark) document.documentElement.classList.add('dark');
+              window.scrollTo(prevScrollX, prevScrollY);
+              showToast(`PDF descargado: ${fileName}`, false);
+            })
+            .catch((err) => {
+              console.error('Error al generar PDF:', err);
+              overlay.remove();
+              if (wasDark) document.documentElement.classList.add('dark');
+              window.scrollTo(prevScrollX, prevScrollY);
+              window.print();
+            });
+        }, 80);
+      });
     }
 
     document.getElementById('btn-export-pdf').onclick = exportCurrentSheetToPDF;
